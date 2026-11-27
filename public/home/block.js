@@ -2,6 +2,7 @@
 // Geometry is generated here and merged into a few "stages" so each can be shown as a drawing,
 // a wireframe or a solid. scene.js owns the renderer, the camera and the animation.
 import * as THREE from 'three'
+import { PROJECTS } from './projects.js'
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1)
 const C = new THREE.Color()
@@ -704,6 +705,9 @@ function vehicles () {
   })
 }
 
+// each project's builder, by its key in projects.js
+const BUILD = { nexco: expressway, axa, site, seekers, kokoromil: clinic, cars: carLot }
+
 export function buildBlock (scene) {
   // stages remember which project they belong to, so a stop can open up its own building
   const part = (key, fn) => {
@@ -713,12 +717,10 @@ export function buildBlock (scene) {
   }
   sheet()
   roads()
-  part('nexco', expressway)
-  part('axa', axa)
-  part('site', site)
-  part('seekers', seekers)
-  part('kokoromil', clinic)
-  part('cars', carLot)
+  for (const { key } of PROJECTS) {
+    if (!BUILD[key]) throw new Error(`block.js has no builder for project "${key}"`)
+    part(key, BUILD[key])
+  }
   furniture()
   trees()
   vehicles()

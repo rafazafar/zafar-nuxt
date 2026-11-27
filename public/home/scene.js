@@ -9,6 +9,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { buildBlock, stages, crane, traffic, lot, billboard, lift, ambulance, rnd } from './block.js'
 import { buildHospital } from './hospital.js'
+import { PROJECTS } from './projects.js'
 
 const root = document.documentElement
 const canvas = document.getElementById('block')
@@ -33,12 +34,7 @@ const PAL = {
 // camera stops, keyed by each section's data-cam
 const CAM = {
   hero: [[50, 42, 65], [1, 6, 0]],
-  nexco: [[32, 11, -3], [13, 5, -11.5]],
-  axa: [[6, 14, 22], [-11, 10, -5]],
-  site: [[13, 13, 14], [-.5, 8, -5]],
-  seekers: [[27, 13, 15], [8.8, 7.5, -5]],
-  kokoromil: [[1, 9.5, 28], [-12, 2.6, 9.5]],
-  cars: [[16, 8, 25], [4, 1, 10]],
+  ...Object.fromEntries(PROJECTS.map(p => [p.key, p.cam])),
   xray: [[42, 20, 64], [0, 4.5, 0]],
   people: [[24, 7, 30], [1, 2, 2]],
   people2: [[17, 4.5, 9], [8.5, 1.6, -1.5]],
@@ -49,29 +45,8 @@ const CAM = {
   zero2: [[4, 23.5, 34.5], [-10.75, 0, 9.9]],
   plan: [[0, 96, 2], [0, 0, 1.5]]
 }
-const TAGS = [
-  ['nexco', 'Highway AI', [12, 8, -11.5]],
-  ['axa', 'COBOL to serverless', [-13.9, 13.6, -2.1]],
-  ['site', 'Drawing-check AI', [-1.5, 14.6, -5]],
-  ['seekers', 'AI recruitment', [10.1, 14.6, -2.4]],
-  ['kokoromil', 'Medical wearables', [-13, 5.4, 9]],
-  ['cars', 'Used-car market data', [3.5, 3.6, 11]]
-]
-// callouts that appear once the camera has closed in on a project
-const NOTES = [
-  ['nexco', 'Forecast: slowing ahead', [9, 7.2, -11.5]],
-  ['nexco', 'Roadside sensor feed', [15.5, 6.6, -9.4]],
-  ['axa', 'Jobs that run on demand', [-9.2, 12.6, -2.2]],
-  ['axa', 'Legacy core, retired floor by floor', [-12.6, 5.2, -2.2]],
-  ['site', 'Flagged on the drawing', [-.3, 9.9, -2]],
-  ['site', 'Correction issued', [1.9, 7.1, -3.4]],
-  ['seekers', 'Job ad, written by AI', [10.1, 13.6, -2.4]],
-  ['seekers', 'Candidate matched', [7.2, 6.2, -2]],
-  ['kokoromil', 'Local-first ECG, live', [-12.2, 5.9, 11.9]],
-  ['cars', 'Price history per listing', [2.5, 4, 10]]
-]
-const KEYS = ['nexco', 'axa', 'site', 'seekers', 'kokoromil', 'cars']
-const OPEN = { axa: .42, seekers: .4 }
+const KEYS = PROJECTS.map(p => p.key)
+const OPEN = Object.fromEntries(PROJECTS.map(p => [p.key, p.open || 0]))
 const WARM = new THREE.Color('#ffd08a')
 const NARROW = { xray: .58, zero: .54, zero2: .58 }
 // and some sit higher, clear of the card at the bottom
@@ -432,15 +407,16 @@ function start () {
 
   // tags on the hero, and the breach readout
   const tagBox = document.getElementById('tags')
-  const tags = TAGS.map(([id, name, pos]) => {
+  const tags = PROJECTS.map(({ key, tag: [name, pos], shows }) => {
+    if (document.getElementById(`p-${key}`)?.dataset.cam !== key) console.warn(`index.html needs <section id="p-${key}" data-cam="${key}">`)
     const el = document.createElement('a')
     el.className = 'tag'
-    el.href = `#p-${id}`
+    el.href = `#p-${key}`
     el.innerHTML = `<span>${name}</span><i></i>`
     tagBox.append(el)
-    return { el, pos: V(...pos), stage: { nexco: .18, axa: .3, site: .46, seekers: .53, kokoromil: .6, cars: .68 }[id] }
+    return { el, pos: V(...pos), stage: shows }
   })
-  const notes = NOTES.map(([stop, name, pos]) => {
+  const notes = PROJECTS.flatMap(p => p.notes.map(n => [p.key, ...n])).map(([stop, name, pos]) => {
     const el = document.createElement('div')
     el.className = 'tag note'
     el.innerHTML = `<span>${name}</span><i></i>`
@@ -578,7 +554,7 @@ function start () {
   const block = stages.flatMap(s => [s.solid, s.lit, s.dark].filter(Boolean).map(m => (m.userData.key = KEYS.includes(s.key) ? s.key : null, m)))
   title.userData.key = 'hello'
   block.push(title)
-  const tagOf = Object.fromEntries(TAGS.map(([id], i) => [id, tags[i].el]))
+  const tagOf = Object.fromEntries(KEYS.map((key, i) => [key, tags[i].el]))
   const top = document.getElementById('top')
   // only on empty page, so links, buttons and copy keep their own clicks
   const bare = el => el === document.body || el === root || el.tagName === 'MAIN' || el.classList?.contains('ch')
