@@ -109,7 +109,7 @@ p { margin: 0 0 18px; color: var(--ink-soft); transition: color .7s; }
 .tag { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; align-items: center; opacity: 0; transition: opacity .5s; text-decoration: none; }
 .tag.on { opacity: 1; pointer-events: auto; }
 .tag span { font: 500 .68rem/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); background: var(--panel); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); padding: 6px 8px; border-radius: 2px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); white-space: nowrap; transition: background .2s, color .2s; }
-.tag:hover span { background: var(--accent); color: var(--paper); }
+.tag:hover span, .tag.hot span { background: var(--accent); color: var(--paper); }
 .tag i { width: 1px; height: 20px; background: color-mix(in srgb, var(--accent) 60%, transparent); }
 .tag.alert span { color: #ff6b62; border-color: #ff6b62; background: rgba(10, 17, 29, .7); }
 .tag.alert i { background: #ff6b62; }
@@ -395,7 +395,7 @@ footer { width: 100%; margin-top: 44px; padding-top: 16px; border-top: 1px solid
             <div class="fr"><small>City</small><span class="auto" style="--d:1"><em>Shibuya</em></span></div>
             <div class="fr"><small>Area</small><span class="auto" style="--d:2"><em>Jingumae</em></span></div>
           </div>
-          <h2>Fill in what you already know.</h2>
+          <h2>Use smart defaults, reduce friction.</h2>
           <p>A postcode knows the address. A login knows the name. Typing is the last resort.</p>
         </article>
         <article class="card slide">
@@ -506,7 +506,7 @@ footer { width: 100%; margin-top: 44px; padding-top: 16px; border-top: 1px solid
         </div>
         <ol class="time">
           <li><time>2025 – now</time><div><b>Tech lead, CIS</b><span>AI research, legacy modernisation, medical realtime. Reworked the sales flow: over ¥10M more a month.</span></div></li>
-          <li><time>2023 – 2025</time><div><b>Chapter lead, AXA Japan</b><span>Serverless migration, data frameworks, internal tooling.</span></div></li>
+          <li><time>2023 – 2025</time><div><b>Chapter lead, AXA Japan</b><span>Large mainframe migration, data frameworks, internal tooling.</span></div></li>
           <li><time>2019 – 2023</time><div><b>Tech lead, Job Search Asia and Seekers</b><span>Founding member. Whole stack, whole team.</span></div></li>
           <li><time>2017 – 2021</time><div><b>Technical product manager, Halal Navi</b><span>Six developers, two marketers, one travel app.</span></div></li>
           <li><time>2013 – 2016</time><div><b>BSc Applied Physics, FH Aachen</b><span>Later: Professional Scrum Master II, Cisco CCNA.</span></div></li>

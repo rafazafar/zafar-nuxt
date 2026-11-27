@@ -502,7 +502,7 @@ function start () {
   const T = { x: 0, warm: 0, draft: 0, focus: 0 }
   // how far each project is opened up; only the one the camera is on
   const F = Object.fromEntries(KEYS.map(k => [k, 0]))
-  let buildStart = performance.now(), camKey = 'hero', covered = false, over = false, inZero = false
+  let buildStart = performance.now(), camKey = 'hero', covered = false, over = false, inZero = false, pinned = null, unpin = 0
   const BUILD_MS = 9000
   const sections = [...document.querySelectorAll('[data-cam]')]
   const solid = document.querySelector('.solid')
@@ -517,6 +517,7 @@ function start () {
       tagBox.style.clipPath = r.top >= H || r.bottom <= 0 ? '' : r.top > 0 ? `inset(0 0 ${(H - r.top).toFixed(0)}px 0)` : `inset(${Math.min(H, r.bottom).toFixed(0)}px 0 0 0)`
       if (r.top < H * .5 && r.bottom > H * .5) s = null
     }
+    if (pinned) s = pinned
     over = !s
     if (!s) {
       root.dataset.mode = 'built'
@@ -534,6 +535,29 @@ function start () {
   }
   addEventListener('scroll', readScroll, { passive: true })
   readScroll()
+
+  // a jump to a section scrolls past the ones between; keep the camera on the destination
+  // so it flies straight there instead of stopping at every project on the way
+  function release () {
+    if (!pinned) return
+    pinned = null
+    clearTimeout(unpin)
+    readScroll()
+  }
+  function flyTo (el) {
+    pinned = el
+    clearTimeout(unpin)
+    // fallback for browsers without scrollend, and for jumps that don't scroll at all
+    unpin = setTimeout(release, 2500)
+    readScroll()
+  }
+  addEventListener('scrollend', release)
+  for (const type of ['wheel', 'touchstart', 'keydown']) addEventListener(type, release, { passive: true })
+  addEventListener('click', e => {
+    const a = e.target.closest?.('a[href^="#"]')
+    const el = a && document.getElementById(a.getAttribute('href').slice(1))
+    if (el?.dataset.cam) flyTo(el)
+  }, true)
   document.getElementById('replay')?.addEventListener('click', () => {
     buildStart = performance.now()
     S.build = 0
@@ -545,6 +569,46 @@ function start () {
   addEventListener('pointermove', e => {
     mouse.x = e.clientX / W - .5
     mouse.y = e.clientY / H - .5
+  })
+
+  // the buildings link to their projects too, not just their tags,
+  // the title block signs off to the contact section,
+  // and clicking past the block from a project flies back out to the whole of it
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2()
+  const block = stages.flatMap(s => [s.solid, s.lit, s.dark].filter(Boolean).map(m => (m.userData.key = KEYS.includes(s.key) ? s.key : null, m)))
+  title.userData.key = 'hello'
+  block.push(title)
+  const tagOf = Object.fromEntries(TAGS.map(([id], i) => [id, tags[i].el]))
+  const top = document.getElementById('top')
+  // only on empty page, so links, buttons and copy keep their own clicks
+  const bare = el => el === document.body || el === root || el.tagName === 'MAIN' || el.classList?.contains('ch')
+  // a project's key, 'hello' for the title block, 'out' for empty space around a project stop, or null
+  function pick (e) {
+    if (over || covered || (root.dataset.mode || 'built') !== 'built' || !bare(e.target)) return null
+    ndc.set(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1)
+    ray.setFromCamera(ndc, camera)
+    const hit = ray.intersectObjects(block, false).find(h => h.object.material.opacity > .5)
+    if (hit) return hit.object.userData.key
+    return KEYS.includes(camKey) ? 'out' : null
+  }
+  let hot = null
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return
+    const key = pick(e)
+    if (key === hot) return
+    tagOf[hot]?.classList.remove('hot')
+    tagOf[key]?.classList.add('hot')
+    root.style.cursor = key === 'out' ? 'zoom-out' : key ? 'pointer' : ''
+    hot = key
+  })
+  addEventListener('click', e => {
+    const key = pick(e)
+    if (!key) return
+    const el = key === 'out' ? top : document.getElementById(key === 'hello' ? key : `p-${key}`)
+    flyTo(el)
+    // setting the hash it already has wouldn't scroll
+    if (location.hash === `#${el.id}`) el.scrollIntoView()
+    else location.hash = el.id
   })
 
   const pos = V(...CAM.hero[0]), at = V(...CAM.hero[1]), tp = V(), ta = V(), UP = V(0, 1, 0)
