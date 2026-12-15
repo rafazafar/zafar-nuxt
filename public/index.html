@@ -273,6 +273,7 @@ footer { width: 100%; margin-top: 44px; padding-top: 16px; border-top: 1px solid
       <p class="lede">Highways, hospitals, insurers, hiring. Every building here is a project. Pick one, or scroll.</p>
       <div class="row">
         <a class="btn" href="mailto:hello@zafar.dev">Email me</a>
+        <button class="btn ghost mini" type="button" data-copy="hello@zafar.dev" aria-label="Copy hello@zafar.dev to the clipboard">Copy email</button>
         <a class="btn ghost" href="https://cal.com/zafar">Book a call</a>
         <button class="btn ghost mini" id="replay" type="button">Redraw</button>
       </div>
@@ -483,6 +484,7 @@ footer { width: 100%; margin-top: 44px; padding-top: 16px; border-top: 1px solid
           <p>No hand-offs between the idea and the invoice. A reliable end-to-end product.</p>
           <div class="row">
             <a class="btn" href="mailto:hello@zafar.dev">Email me</a>
+        <button class="btn ghost mini" type="button" data-copy="hello@zafar.dev" aria-label="Copy hello@zafar.dev to the clipboard">Copy email</button>
             <a class="btn ghost" href="https://cal.com/zafar">Book a call</a>
           </div>
         </article>
@@ -560,6 +562,7 @@ footer { width: 100%; margin-top: 44px; padding-top: 16px; border-top: 1px solid
       <p class="lede">Send the problem. Rough is fine.</p>
       <div class="row">
         <a class="btn" href="mailto:hello@zafar.dev">hello@zafar.dev</a>
+        <button class="btn ghost mini" type="button" data-copy="hello@zafar.dev" aria-label="Copy hello@zafar.dev to the clipboard">Copy email</button>
         <a class="btn ghost" href="https://cal.com/zafar">Book a call</a>
       </div>
     </div>
@@ -634,6 +637,30 @@ for (const deck of document.querySelectorAll('.deck')) {
     e.preventDefault()
   })
   show(0)
+}
+</script>
+<script>
+// A mailto: link does nothing when the browser has no mail app set up (common on desktop Chrome),
+// so every email button gets a Copy button beside it.
+for (const button of document.querySelectorAll('[data-copy]')) {
+  const label = button.textContent
+  let timer
+  button.addEventListener('click', async () => {
+    const text = button.dataset.copy
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch (e) {
+      const field = Object.assign(document.createElement('textarea'), { value: text })
+      field.style.cssText = 'position:fixed;opacity:0'
+      document.body.append(field)
+      field.select()
+      document.execCommand('copy')
+      field.remove()
+    }
+    button.textContent = 'Copied'
+    clearTimeout(timer)
+    timer = setTimeout(() => { button.textContent = label }, 2000)
+  })
 }
 </script>
 <script type="importmap">
