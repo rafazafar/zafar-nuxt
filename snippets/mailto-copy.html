@@ -1,0 +1,41 @@
+<!--
+  Mailto fallback snippet. Self-contained, vanilla JS, no dependencies.
+  Where: paste it into the homepage (public/index.html) as its own <script>, after the
+  last inline <script> and before <script type="importmap"> / the module script.
+  It covers every a[href^="mailto:"] on the page through one delegated listener, so no
+  markup changes are needed. Visual result: if no mail app opens, the link text reads
+  "Copied" for 2s and the address is on the clipboard.
+-->
+<script>
+// mailto: does nothing visible when the browser has no mail app (common on desktop Chrome).
+// Let the link navigate as usual, copy the address during the click, then if neither the window
+// loses focus nor the page hides within 1.3s, assume no mail app opened and say "Copied".
+{
+  const links = document.querySelectorAll('a[href^="mailto:"]')
+  for (const link of links) link.setAttribute('aria-live', 'polite')
+  let timer
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[href^="mailto:"]')
+    if (!link) return
+    const address = link.getAttribute('href').slice(7).split('?')[0]
+    if (navigator.clipboard) navigator.clipboard.writeText(address).catch(() => {})
+    clearTimeout(timer)
+    const opened = () => clearTimeout(timer)
+    for (const [target, type] of [[window, 'blur'], [document, 'visibilitychange'], [window, 'pagehide']]) {
+      target.addEventListener(type, opened, { once: true })
+    }
+    timer = setTimeout(() => {
+      for (const [target, type] of [[window, 'blur'], [document, 'visibilitychange'], [window, 'pagehide']]) {
+        target.removeEventListener(type, opened)
+      }
+      if (document.hidden) return
+      link.dataset.label ??= link.textContent
+      link.textContent = 'Copied'
+      setTimeout(() => {
+        link.textContent = link.dataset.label
+        delete link.dataset.label
+      }, 2000)
+    }, 1300)
+  })
+}
+</script>
