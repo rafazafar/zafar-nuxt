@@ -636,6 +636,39 @@ for (const deck of document.querySelectorAll('.deck')) {
   show(0)
 }
 </script>
+<script>
+// mailto: does nothing visible when the browser has no mail app (common on desktop Chrome).
+// Let the link navigate as usual, copy the address during the click, then if neither the window
+// loses focus nor the page hides within 1.3s, assume no mail app opened and say "Copied".
+{
+  const links = document.querySelectorAll('a[href^="mailto:"]')
+  for (const link of links) link.setAttribute('aria-live', 'polite')
+  let timer
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[href^="mailto:"]')
+    if (!link) return
+    const address = link.getAttribute('href').slice(7).split('?')[0]
+    if (navigator.clipboard) navigator.clipboard.writeText(address).catch(() => {})
+    clearTimeout(timer)
+    const opened = () => clearTimeout(timer)
+    for (const [target, type] of [[window, 'blur'], [document, 'visibilitychange'], [window, 'pagehide']]) {
+      target.addEventListener(type, opened, { once: true })
+    }
+    timer = setTimeout(() => {
+      for (const [target, type] of [[window, 'blur'], [document, 'visibilitychange'], [window, 'pagehide']]) {
+        target.removeEventListener(type, opened)
+      }
+      if (document.hidden) return
+      link.dataset.label ??= link.textContent
+      link.textContent = 'Copied'
+      setTimeout(() => {
+        link.textContent = link.dataset.label
+        delete link.dataset.label
+      }, 2000)
+    }, 1300)
+  })
+}
+</script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/" } }
 </script>
