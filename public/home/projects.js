@@ -1,6 +1,6 @@
 // Every project on the city block, in street order. block.js builds each one from its key,
 // scene.js takes its tag, camera stop and callouts from here, and index.html gives it a
-// section with id="p-<key>" and data-cam="<key>".
+// section with id="p-<key>" and data-cam="<key>". The order visitors meet them in is index.html's.
 //   tag:   label, and where it floats over the building on the hero
 //   shows: when the tag appears, as a fraction of the build (match the building's last stage)
 //   cam:   camera position and the point it looks at, when its section is on screen
