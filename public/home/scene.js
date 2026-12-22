@@ -42,6 +42,7 @@ const PAL = {
 const CAM = {
   hero: [[50, 42, 65], [1, 6, 0]],
   ...Object.fromEntries(PROJECTS.map(p => [p.key, p.cam])),
+  ...Object.fromEntries(PROJECTS.flatMap(p => (p.sheet || []).map((cam, i) => [`${p.key}-${i}`, cam]))),
   xray: [[42, 20, 64], [0, 4.5, 0]],
   people: [[24, 7, 30], [1, 2, 2]],
   people3: [[-3, 5.5, 25], [-12, 1.2, 12.5]],
@@ -468,6 +469,14 @@ function start () {
   composer.addPass(new OutputPass())
 
   let W = 1, H = 1
+  // keep the block clear of the copy: to the right on wide screens, up top on narrow ones,
+  // and further still beside an open project sheet (aside: 0 to 1)
+  let aside = 0
+  function frameUp () {
+    if (W >= 900) camera.setViewOffset(W, H, -W * mix(.15, .25, aside), H * .02, W, H)
+    else camera.setViewOffset(W, H, 0, H * mix(.2, .28, aside), W, H)
+    camera.updateProjectionMatrix()
+  }
   function resize () {
     W = innerWidth
     H = innerHeight
@@ -476,10 +485,7 @@ function start () {
     composer.setPixelRatio(renderer.getPixelRatio())
     composer.setSize(W, H)
     camera.aspect = W / H
-    // keep the block clear of the copy: to the right on wide screens, up top on narrow ones
-    if (W >= 900) camera.setViewOffset(W, H, -W * .15, H * .02, W, H)
-    else camera.setViewOffset(W, H, 0, H * .2, W, H)
-    camera.updateProjectionMatrix()
+    frameUp()
   }
   addEventListener('resize', resize)
   resize()
@@ -489,7 +495,7 @@ function start () {
   const T = { x: 0, warm: 0, draft: 0, focus: 0 }
   // how far each project is opened up; only the one the camera is on
   const F = Object.fromEntries(KEYS.map(k => [k, 0]))
-  let buildStart = performance.now(), camKey = 'hero', covered = false, over = false, inZero = false, pinned = null, unpin = 0, here = null
+  let buildStart = performance.now(), camKey = 'hero', covered = false, over = false, inZero = false, pinned = null, unpin = 0, here = null, shot = null
   const BUILD_MS = 9000
   const sections = [...document.querySelectorAll('[data-cam]')]
   const solid = document.querySelector('.solid')
@@ -516,6 +522,8 @@ function start () {
       return
     }
     camKey = s.dataset.cam
+    // the part of an open sheet being read, if there is one
+    shot = s.dataset.shot || null
     const mode = s.dataset.mode || 'built'
     if (root.dataset.mode !== mode) root.dataset.mode = mode
     T.x = mode === 'xray' ? 1 : 0
@@ -577,7 +585,7 @@ function start () {
   const bare = el => el === document.body || el === root || el.tagName === 'MAIN' || el.classList?.contains('ch')
   // a project's key, 'hello' for the title block, or null
   function pick (e) {
-    if (over || covered || (root.dataset.mode || 'built') !== 'built' || !bare(e.target)) return null
+    if (over || covered || shot || (root.dataset.mode || 'built') !== 'built' || !bare(e.target)) return null
     ndc.set(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1)
     ray.setFromCamera(ndc, camera)
     return ray.intersectObjects(block, false).find(h => h.object.material.opacity > .5)?.object.userData.key ?? null
@@ -619,12 +627,12 @@ function start () {
   const rig = goalOf(camKey), vel = rig.map(() => 0), at = V()
   let flying = camKey, pace = 2.5, arrived = true
   function fly (dt) {
-    const goal = goalOf(camKey)
+    const view = shot || camKey, goal = goalOf(view)
     // the short way round
     goal[3] += Math.round((rig[3] - goal[3]) / (Math.PI * 2)) * Math.PI * 2
     const left = Math.hypot(goal[0] - rig[0], goal[1] - rig[1], goal[2] - rig[2]) / 20 + Math.abs(goal[3] - rig[3]) + Math.abs(goal[4] - rig[4]) + Math.abs(goal[5] - rig[5])
-    if (flying !== camKey) {
-      flying = camKey
+    if (flying !== view) {
+      flying = view
       arrived = false
       // longer trips take longer: about 1.3s for a step next door, 2s across the block
       pace = mix(3, 1.95, clamp(left / 2.5))
@@ -964,6 +972,11 @@ function start () {
 
     // camera
     fly(dt)
+    const beside = shot ? 1 : 0
+    if (aside !== beside) {
+      aside = Math.abs(beside - aside) < .001 ? beside : aside + (beside - aside) * k
+      frameUp()
+    }
     const [, , , yaw, pitch, dist, zoom, drop] = rig
     at.fromArray(rig)
     if (!reduced) {
@@ -989,7 +1002,7 @@ function start () {
       g.el.style.transform = `translate(${((tmp.x * .5 + .5) * W).toFixed(1)}px, ${((-tmp.y * .5 + .5) * H).toFixed(1)}px) translate(-50%, -100%)`
     }
     for (const g of notes) {
-      const on = camKey === g.stop && arrived && done > .5
+      const on = camKey === g.stop && !shot && arrived && done > .5
       g.el.classList.toggle('on', on)
       if (!on) continue
       tmp.copy(g.pos).project(camera)

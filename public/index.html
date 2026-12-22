@@ -150,6 +150,41 @@ p { margin: 0 0 18px; color: var(--ink-soft); transition: color .7s; }
 .dots i span { position: absolute; inset: 0; border-radius: inherit; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 .dots i.on { width: 40px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .deck.still .dots i.on span { transform: none; }
+/* Project sheet: a card's full story, in the page's HTML from the start. Its link opens it through :target,
+   so it can be shared, Back closes it, and it works without scripts. The sheet scrolls; the city stays beside it. */
+.open { display: inline-block; margin-top: 18px; }
+.sheet { position: fixed; z-index: 4; inset: 64px 0 0; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; outline: 0; visibility: hidden; opacity: 0; clip-path: inset(45% calc(100% - 496px) 60px 18px); transition: clip-path .45s cubic-bezier(.5, 0, .2, 1), opacity .2s .2s, visibility 0s .45s; }
+.sheet:target { visibility: visible; opacity: 1; clip-path: inset(0); transition: clip-path .65s cubic-bezier(.16, 1, .3, 1), opacity .15s, visibility 0s; }
+.gl .ch.here:has(.sheet:target) > .copy, .ch:has(.sheet:target) > .copy { opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
+html:has(.sheet:target) { overflow: hidden; }
+/* a click outside the page closes it; iOS only sends taps there if the cursor says so */
+html:has(.sheet:target) :is(main, .top) { cursor: pointer; }
+.sheet-page { cursor: auto; }
+.sheet-page { width: min(640px, 48vw); margin: 0 0 0 clamp(18px, 3vw, 36px); padding: 0 clamp(20px, 2.6vw, 36px) 40px; border: 1px solid var(--rule); border-bottom: 0; border-radius: 4px 4px 0 0; background: var(--paper); }
+.sheet-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; margin: 0 calc(-1 * clamp(20px, 2.6vw, 36px)); padding: 12px clamp(20px, 2.6vw, 36px); border-bottom: 1px solid var(--rule); background: var(--paper); font: 500 .76rem var(--f-mono); letter-spacing: .06em; }
+.sheet section { padding: 30px 0 4px; }
+.sheet h3 { font-size: clamp(1.7rem, 2.6vw, 2.3rem); font-stretch: 92%; letter-spacing: -.03em; line-height: 1.08; margin-bottom: 28px; }
+.sheet h4 { font: 600 1.2rem/1.2 var(--f-display); letter-spacing: -.02em; margin: 0 0 10px; }
+.sheet p { max-width: 60ch; }
+.sheet .points { margin-bottom: 18px; }
+.flowchart { margin: 4px 0 22px; }
+.flowchart ol { list-style: none; margin: 0; padding: 0; }
+.flowchart li { position: relative; display: grid; grid-template-columns: 5.5em 1fr; gap: 12px; align-items: baseline; padding: 11px 14px; border: 1px solid var(--rule); border-radius: 3px; background: var(--card); }
+.flowchart li + li { margin-top: 18px; }
+.flowchart li + li::before { content: ""; position: absolute; left: 28px; top: -19px; width: 1px; height: 18px; background: var(--accent); }
+.flowchart li + li::after { content: ""; position: absolute; left: 25px; top: -8px; border: 3.5px solid transparent; border-top: 6px solid var(--accent); border-bottom: 0; }
+.flowchart b { font: 600 1rem var(--f-display); color: var(--accent); }
+.flowchart span, .flowchart figcaption { font-size: .95rem; color: var(--ink-soft); }
+.flowchart figcaption { margin-top: 12px; }
+/* the facts, laid out like the title block in the corner of a drawing */
+.block { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border: 1px solid var(--ink-soft); }
+.block div { padding: 10px 14px; box-shadow: 0 0 0 .5px var(--ink-soft); }
+.block .wide { grid-column: 1 / -1; }
+.block dt { font: .7rem var(--f-mono); color: var(--ink-soft); }
+.block dd { margin: 2px 0 0; }
+.onward { display: block; margin-top: 28px; padding: 16px 0; border-top: 1px solid var(--rule); font: 600 1.2rem/1.3 var(--f-display); letter-spacing: -.02em; text-decoration: none; }
+.onward span { display: block; font: .8rem var(--f-body); letter-spacing: 0; color: var(--ink-soft); }
+.onward:hover { color: var(--accent); }
 /* Build chapter: the page scrolls through a tall section while its screen stays pinned.
    --at runs 0 to 7 with the scroll (script below); the clinic in the scene follows the same number */
 .build { display: block; padding: 0; height: calc(100vh + 7 * 65vh); height: calc(100svh + 7 * 65svh); }
@@ -261,12 +296,14 @@ footer { width: 100%; margin-top: 44px; padding-top: 16px; border-top: 1px solid
   .hint { display: none; }
   #hud { display: none; }
   .tag span { font-size: .6rem; padding: 5px 6px; }
+  .sheet { top: 36vh; top: 36svh; clip-path: inset(30% 18px 18px); }
+  .sheet-page { width: auto; margin: 0; border-width: 1px 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .viz * { animation-duration: .01s !important; animation-delay: 0s !important; }
   .sig .cur { animation: none; }
-  .step, .step.on { transition: none; }
+  .step, .step.on, .sheet, .sheet:target { transition: none; }
 }
 </style>
 </head>
@@ -309,6 +346,53 @@ footer { width: 100%; margin-top: 44px; padding-top: 16px; border-top: 1px solid
       <p>Congestion, accidents and travel time, forecast from real highway data with a new probabilistic graph model. Research first, then a working proof of concept.</p>
       <p class="stat">Under $1,000</p><small>total training cost</small>
       <ul class="chips"><li>Graph forecasting</li><li>Python</li><li>Real traffic data</li></ul>
+      <a class="btn mini open" href="#nexco-details">Open the drawings</a>
+    </article>
+    <article class="sheet" id="nexco-details" aria-labelledby="nexco-h" tabindex="-1">
+      <div class="sheet-page">
+        <header class="sheet-head">
+          <span>CIS × NEXCO</span>
+          <a class="btn ghost mini shut" href="#p-nexco">Close</a>
+        </header>
+        <section>
+          <h3 id="nexco-h">How a highway can see a jam coming</h3>
+          <h4>The problem</h4>
+          <p>By the time a jam shows up on the map, drivers are already in it. The job was to forecast congestion, accidents and travel time before they happen, from real highway data.</p>
+        </section>
+        <section>
+          <h4>What we did</h4>
+          <p>Research came first: a new probabilistic graph model for traffic. Then a working proof of concept on real highway data.</p>
+        </section>
+        <section>
+          <h4>How it works</h4>
+          <figure class="flowchart">
+            <ol>
+              <li><b>Learn</b><span>Real traffic data from the highway</span></li>
+              <li><b>Connect</b><span>The road as a graph, so each stretch is tied to its neighbours</span></li>
+              <li><b>Forecast</b><span>Congestion, accidents and travel time</span></li>
+              <li><b>Weigh</b><span>How likely each outcome is, not one fixed answer</span></li>
+            </ol>
+            <figcaption>From past traffic to a forecast you can weigh up.</figcaption>
+          </figure>
+          <p>A jam doesn't stay where it starts. It spreads along the road, so the model treats the highway as one network instead of a list of separate points.</p>
+          <p>Traffic is never certain either. A forecast that says how likely it is tells you more than a single number that might be wrong.</p>
+        </section>
+        <section>
+          <h4>What came out of it</h4>
+          <p class="stat">Under $1,000</p><small>total training cost</small>
+          <p>That is the whole training bill, not the price of one run.</p>
+        </section>
+        <section>
+          <dl class="block">
+            <div><dt>Client</dt><dd>NEXCO, through CIS</dd></div>
+            <div><dt>Role</dt><dd>Tech lead, CIS</dd></div>
+            <div><dt>Stage</dt><dd>Research, proof of concept</dd></div>
+            <div><dt>Language</dt><dd>Python</dd></div>
+            <div class="wide"><dt>Method</dt><dd>Probabilistic graph forecasting on real traffic data</dd></div>
+          </dl>
+          <a class="onward" href="#p-axa"><span>Next project</span>COBOL out. Serverless in.</a>
+        </section>
+      </div>
     </article>
   </section>
 
@@ -317,8 +401,67 @@ footer { width: 100%; margin-top: 44px; padding-top: 16px; border-top: 1px solid
       <p class="eyebrow">Work 2 / 6 <b>AXA Japan</b></p>
       <h2>COBOL out. Serverless in.</h2>
       <p>Decades-old insurance workloads moved to AWS, floor by floor, while the business kept running.</p>
-      <p class="stat">10× cheaper, 20× faster</p><small>pipelines and workflows</small>
+      <p class="stat">10× cheaper, 5–15× faster</p><small>pipelines and workflows</small>
       <ul class="chips"><li>AWS serverless</li><li>Glue and PySpark</li><li>DX tooling</li><li>Data masking</li></ul>
+      <a class="btn mini open" href="#axa-details">Open the drawings</a>
+    </article>
+    <article class="sheet" id="axa-details" aria-labelledby="axa-h" tabindex="-1">
+      <div class="sheet-page">
+        <header class="sheet-head">
+          <span>AXA Japan</span>
+          <a class="btn ghost mini shut" href="#p-axa">Close</a>
+        </header>
+        <section>
+          <h3 id="axa-h">How AXA Japan's mainframe work moved to the cloud</h3>
+          <h4>The problem</h4>
+          <p>Insurance workloads that had run on COBOL for decades had to move to AWS. The business ran on them every day, so there was no switching it all off and starting again.</p>
+        </section>
+        <section>
+          <h4>What I did</h4>
+          <p>I joined as a software developer in the Open Engineering project and became chapter lead. I built internal tools and data frameworks, ran proofs of concept for the wider company, gave tech talks, and helped run more than 15 other serverless projects.</p>
+        </section>
+        <section>
+          <h4>How it works</h4>
+          <figure class="flowchart">
+            <ol>
+              <li><b>Read</b><span>Map the legacy jobs and what feeds what</span></li>
+              <li><b>Rebuild</b><span>Glue and PySpark for the heavy jobs, Node for the small, quick ones</span></li>
+              <li><b>Mask</b><span>Copy production data to development with the personal details hidden</span></li>
+              <li><b>Run</b><span>Serverless on AWS, on demand</span></li>
+            </ol>
+            <figcaption>Floor by floor, while the business kept running.</figcaption>
+          </figure>
+          <p>One tool I built drew the old system as a map. Each legacy job was a box, and opening one showed its SQL, its settings and where its data lived. That made decades of Japanese ETL readable in a browser.</p>
+          <p>Spark and Glue were simply too big for some jobs, so I built a serverless framework on Node for the smaller SQL. Those runs finished in under a second, with no Glue session to start.</p>
+          <p>It had to be as readable as the map. Jobs were built from parts you could combine, any of them could be inspected, and everything was typed end to end: if the code didn't compile, it didn't run.</p>
+          <p>The rest took work off the team: generated docs, generated code, automated end-to-end tests, and masked data that was safe to develop against.</p>
+        </section>
+        <section>
+          <h4>The hard part</h4>
+          <p>The legacy Japanese system had no documentation at all. Before anything could move, someone had to work out what it did.</p>
+          <ul class="points">
+            <li><b>The tangle.</b> Jobs were knotted into other jobs, and nothing written down said how.</li>
+            <li><b>The Bash.</b> Scripts ran on custom Bash frameworks, also undocumented. You had to decipher the framework before you could read the script.</li>
+            <li><b>The time logic.</b> SQL that ran today could change something that only applied in the future, so reading what a query did now was never enough.</li>
+          </ul>
+        </section>
+        <section>
+          <h4>What came out of it</h4>
+          <p class="stat">10× cheaper, 5–15× faster</p><small>pipelines and workflows</small>
+          <p>One of the key systems was sales compensation.</p>
+          <p>It held up on a bad day too. When a third-party API went down, circuit breakers stopped the calls and the app carried on with cached data. <a href="/blog/resilient-architecture/">I wrote about that here</a>.</p>
+        </section>
+        <section>
+          <dl class="block">
+            <div><dt>Client</dt><dd>AXA Japan</dd></div>
+            <div><dt>Role</dt><dd>Chapter lead, software developer</dd></div>
+            <div><dt>Dates</dt><dd>May 2023 to Aug 2025</dd></div>
+            <div><dt>Cloud</dt><dd>AWS serverless, Glue</dd></div>
+            <div class="wide"><dt>Stack</dt><dd>PySpark, Node.js, Spring Boot, React, Nuxt, Nitro, Mage</dd></div>
+          </dl>
+          <a class="onward" href="#p-site"><span>Next project</span>Catch it before the concrete does.</a>
+        </section>
+      </div>
     </article>
   </section>
 
@@ -329,6 +472,47 @@ footer { width: 100%; margin-top: 44px; padding-top: 16px; border-top: 1px solid
       <p>Reads real construction drawings, flags the errors and issues the correction order as a PDF the site can act on.</p>
       <p class="stat">Drawing in, corrections out</p><small>nothing retyped</small>
       <ul class="chips"><li>Vision AI</li><li>Document generation</li><li>Construction</li></ul>
+      <a class="btn mini open" href="#site-details">Open the drawings</a>
+    </article>
+    <article class="sheet" id="site-details" aria-labelledby="site-h" tabindex="-1">
+      <div class="sheet-page">
+        <header class="sheet-head">
+          <span>CIS</span>
+          <a class="btn ghost mini shut" href="#p-site">Close</a>
+        </header>
+        <section>
+          <h3 id="site-h">How a drawing gets checked before the pour</h3>
+          <h4>The problem</h4>
+          <p>A mistake on a construction drawing is cheap to fix on paper and expensive to fix in concrete. So it has to be found while it is still a drawing.</p>
+        </section>
+        <section>
+          <h4>How it works</h4>
+          <figure class="flowchart">
+            <ol>
+              <li><b>Read</b><span>Vision AI reads the real construction drawing</span></li>
+              <li><b>Check</b><span>Find the errors in it</span></li>
+              <li><b>Flag</b><span>Mark what is wrong on the drawing</span></li>
+              <li><b>Issue</b><span>Write the correction order as a PDF</span></li>
+            </ol>
+            <figcaption>One pass, from the drawing to the order.</figcaption>
+          </figure>
+          <p>The last step matters as much as the first. Finding an error only helps if someone acts on it, so the system writes the order itself, ready for the site.</p>
+        </section>
+        <section>
+          <h4>What came out of it</h4>
+          <p class="stat">Drawing in, corrections out</p><small>nothing retyped</small>
+        </section>
+        <section>
+          <dl class="block">
+            <div><dt>Built at</dt><dd>CIS</dd></div>
+            <div><dt>Role</dt><dd>Tech lead</dd></div>
+            <div><dt>Goes in</dt><dd>Construction drawings</dd></div>
+            <div><dt>Comes out</dt><dd>Correction order, PDF</dd></div>
+            <div class="wide"><dt>Method</dt><dd>Vision AI, document generation</dd></div>
+          </dl>
+          <a class="onward" href="#p-seekers"><span>Next project</span>A recruiting agency that runs on AI.</a>
+        </section>
+      </div>
     </article>
   </section>
 
@@ -339,6 +523,54 @@ footer { width: 100%; margin-top: 44px; padding-top: 16px; border-top: 1px solid
       <p>Job ads, candidate chat, CV parsing, matching. Founding engineer, and every line of it.</p>
       <p class="stat">72% lower IT costs</p><small>at Job Search Asia, in two months</small>
       <ul class="chips"><li>Nuxt</li><li>Directus</li><li>Algolia</li><li>Cloudflare</li></ul>
+      <a class="btn mini open" href="#seekers-details">Open the drawings</a>
+    </article>
+    <article class="sheet" id="seekers-details" aria-labelledby="seekers-h" tabindex="-1">
+      <div class="sheet-page">
+        <header class="sheet-head">
+          <span>Seekers</span>
+          <a class="btn ghost mini shut" href="#p-seekers">Close</a>
+        </header>
+        <section>
+          <h3 id="seekers-h">What it takes to run a recruiting agency on software</h3>
+          <h4>The problem</h4>
+          <p>Recruiting is a lot of repeated work: writing job ads, answering candidates, reading CVs, deciding who fits which job. Seekers set out to be a crowdsourced agency, with companies, recruiters and candidates all on one platform.</p>
+        </section>
+        <section>
+          <h4>What I did</h4>
+          <p>I joined in August 2018 as solutions architect and became tech lead a year later. I designed the data model, the release process and the hosting, led the development team, and turned directors' and investors' ideas into working product.</p>
+        </section>
+        <section>
+          <h4>How it works</h4>
+          <figure class="flowchart">
+            <ol>
+              <li><b>Write</b><span>AI drafts the job ad</span></li>
+              <li><b>Talk</b><span>Chat with candidates</span></li>
+              <li><b>Read</b><span>Parse each CV and score it</span></li>
+              <li><b>Match</b><span>Pair candidates with jobs</span></li>
+            </ol>
+            <figcaption>From an open job to a shortlist.</figcaption>
+          </figure>
+          <p>Candidates and client companies each had their own platform, and recruiters had a mobile app. Recruiters were scored too, for better pairings.</p>
+          <p>We also replaced direct calls between services with message queues, and response times fell by 40%. <a href="/blog/system-design-at-scale/">I wrote about that here</a>.</p>
+        </section>
+        <section>
+          <h4>What came out of it</h4>
+          <p class="stat">72% lower IT costs</p><small>at Job Search Asia, in two months</small>
+          <p>Workloads moved from bare-metal servers to edge computing and serverless functions.</p>
+          <p>The platform grew to more than 25,000 registered users and 4,000 companies, with 100,000 to 300,000 visitors a month.</p>
+        </section>
+        <section>
+          <dl class="block">
+            <div><dt>Company</dt><dd>Seekers, Job Search Asia</dd></div>
+            <div><dt>Role</dt><dd>Solutions architect, then tech lead</dd></div>
+            <div><dt>Dates</dt><dd>Aug 2018 to 2023</dd></div>
+            <div><dt>Cloud</dt><dd>Cloudflare</dd></div>
+            <div class="wide"><dt>Stack</dt><dd>Nuxt, Directus, Algolia, Laravel, Flutter, React Native</dd></div>
+          </dl>
+          <a class="onward" href="#p-cars"><span>Next project</span>The world's used cars, in one database.</a>
+        </section>
+      </div>
     </article>
   </section>
 
@@ -349,6 +581,48 @@ footer { width: 100%; margin-top: 44px; padding-top: 16px; border-top: 1px solid
       <p>Listings from marketplaces worldwide, each with its price history, enriched by AI and ready to analyse.</p>
       <p class="stat">Global scale</p><small>on a small-team budget</small>
       <ul class="chips"><li>Data pipelines</li><li>Nuxt</li><li>Postgres</li><li>AI enrichment</li></ul>
+      <a class="btn mini open" href="#cars-details">Open the drawings</a>
+    </article>
+    <article class="sheet" id="cars-details" aria-labelledby="cars-h" tabindex="-1">
+      <div class="sheet-page">
+        <header class="sheet-head">
+          <span>CIS</span>
+          <a class="btn ghost mini shut" href="#p-cars">Close</a>
+        </header>
+        <section>
+          <h3 id="cars-h">How used-car listings become a market you can read</h3>
+          <h4>The problem</h4>
+          <p>Used cars are sold on marketplaces all over the world, and each one describes them its own way. A listing shows today's price and nothing about last month's.</p>
+        </section>
+        <section>
+          <h4>How it works</h4>
+          <figure class="flowchart">
+            <ol>
+              <li><b>Collect</b><span>Listings from marketplaces worldwide</span></li>
+              <li><b>Tidy</b><span>One name for each make, whatever the listing calls it</span></li>
+              <li><b>Fill</b><span>AI adds details the listing left out</span></li>
+              <li><b>Track</b><span>Keep each price change</span></li>
+            </ol>
+            <figcaption>From scattered listings to one database.</figcaption>
+          </figure>
+          <p>The price history is the point. One price tells you what a seller hopes for. A run of them tells you what the market is doing.</p>
+          <p>Search, filters and charts sit on top, so the data is ready to analyse.</p>
+        </section>
+        <section>
+          <h4>What came out of it</h4>
+          <p class="stat">Global scale</p><small>on a small-team budget</small>
+        </section>
+        <section>
+          <dl class="block">
+            <div><dt>Built at</dt><dd>CIS</dd></div>
+            <div><dt>Role</dt><dd>Tech lead</dd></div>
+            <div><dt>Data</dt><dd>Listings and price history</dd></div>
+            <div><dt>Database</dt><dd>Postgres</dd></div>
+            <div class="wide"><dt>Stack</dt><dd>Nuxt, Postgres, data pipelines, AI enrichment</dd></div>
+          </dl>
+          <a class="onward" href="#p-kokoromil"><span>Next project</span>A heart monitor people forget they're wearing.</a>
+        </section>
+      </div>
     </article>
   </section>
 
@@ -359,6 +633,54 @@ footer { width: 100%; margin-top: 44px; padding-top: 16px; border-top: 1px solid
       <p>Local-first ECG IoT: readings stay on site and keep flowing when the network drops. Devices, apps, realtime backend and Japan's medical regulations.</p>
       <p class="stat">One engineer</p><small>device to compliance</small>
       <ul class="chips"><li>Local-first IoT</li><li>Flutter</li><li>MQTT5</li><li>Medical compliance</li></ul>
+      <a class="btn mini open" href="#kokoromil-details">Open the drawings</a>
+    </article>
+    <article class="sheet" id="kokoromil-details" aria-labelledby="kokoromil-h" tabindex="-1">
+      <div class="sheet-page">
+        <header class="sheet-head">
+          <span>CIS × Kokoromil</span>
+          <a class="btn ghost mini shut" href="#p-kokoromil">Close</a>
+        </header>
+        <section>
+          <h3 id="kokoromil-h">How a heartbeat gets from a wearable to a screen</h3>
+          <h4>The problem</h4>
+          <p>A heart monitor only helps if people keep wearing it and the readings keep arriving. Networks drop. The readings still have to get through.</p>
+        </section>
+        <section>
+          <h4>What I do</h4>
+          <p>I work on it end to end: the devices, the apps, the realtime backend and Japan's medical regulations.</p>
+        </section>
+        <section>
+          <h4>How it works</h4>
+          <figure class="flowchart">
+            <ol>
+              <li><b>Wear</b><span>A small ECG device</span></li>
+              <li><b>Connect</b><span>Bluetooth to a phone app</span></li>
+              <li><b>Keep</b><span>Readings stay on site</span></li>
+              <li><b>Show</b><span>Live, over MQTT5</span></li>
+            </ol>
+            <figcaption>From the body to the screen.</figcaption>
+          </figure>
+          <p>It is designed local-first. Readings are meant to stay on site, so a dropped connection should not stop them.</p>
+          <p>Devices, apps and backend all pass messages the same way, over MQTT5.</p>
+          <p>The regulations are part of the build, not paperwork at the end. Requirements are tied to the code and the tests as the work goes on.</p>
+        </section>
+        <section>
+          <h4>Where it stands</h4>
+          <p class="stat">One engineer</p><small>device to compliance</small>
+          <p>The work is still going on.</p>
+        </section>
+        <section>
+          <dl class="block">
+            <div><dt>Client</dt><dd>Kokoromil, through CIS</dd></div>
+            <div><dt>Role</dt><dd>Tech lead, CIS</dd></div>
+            <div><dt>Status</dt><dd>In progress</dd></div>
+            <div><dt>Apps</dt><dd>Flutter</dd></div>
+            <div class="wide"><dt>Stack</dt><dd>Flutter, Bluetooth LE, MQTT5, local-first IoT</dd></div>
+          </dl>
+          <a class="onward" href="#zero"><span>Next</span>That's the work. Here's how it gets built.</a>
+        </section>
+      </div>
     </article>
   </section>
 
@@ -598,6 +920,67 @@ footer { width: 100%; margin-top: 44px; padding-top: 16px; border-top: 1px solid
 }
 </script>
 <script>
+// Project sheets. The link and :target do the opening; this lands the page on the right project behind the sheet,
+// keeps the keyboard inside it, and tells the scene which part is being read (data-shot, see projects.js).
+{
+  let open = null, from = null
+  const parts = sheet => [...sheet.querySelectorAll('.sheet-page > section')]
+  const read = () => {
+    // the reading line sinks from the top of the sheet to the bottom as it scrolls, so every part gets its turn
+    const done = open.scrollTop / Math.max(1, open.scrollHeight - open.clientHeight)
+    const line = open.getBoundingClientRect().top + 60 + (open.clientHeight - 60) * done
+    const at = Math.max(0, parts(open).findLastIndex(p => p.getBoundingClientRect().top <= line))
+    const ch = open.closest('.ch'), shot = `${ch.dataset.cam}-${at}`
+    if (ch.dataset.shot === shot) return
+    ch.dataset.shot = shot
+    dispatchEvent(new Event('scroll'))
+  }
+  const sync = () => {
+    const el = document.getElementById(location.hash.slice(1)), next = el?.matches('.sheet') ? el : null
+    if (next === open) return
+    if (open) {
+      open.removeEventListener('scroll', read)
+      delete open.closest('.ch').dataset.shot
+      if (!next) from?.focus({ preventScroll: true })
+    }
+    open = next
+    const ch = open?.closest('.ch')
+    document.querySelectorAll('main > *, #tags').forEach(el => { el.inert = !!open && el !== ch })
+    if (open) {
+      ch.scrollIntoView({ behavior: 'instant' })
+      open.scrollTop = 0
+      open.addEventListener('scroll', read, { passive: true })
+      open.focus({ preventScroll: true })
+      read()
+    } else dispatchEvent(new Event('scroll'))
+  }
+  // opened from its card, closing is going back, so Back doesn't open it again
+  const shut = () => {
+    if (from) history.back()
+    else location.hash = open.closest('.ch').id
+  }
+  // anywhere but the page itself and the top bar's own controls; selecting text and letting go out there doesn't count
+  let pressed = null
+  addEventListener('pointerdown', e => { pressed = e.target })
+  const outside = e => !e.target.closest?.('.sheet-page, a, button') && !pressed?.closest?.('.sheet-page')
+  addEventListener('click', e => {
+    const a = e.target.closest?.('a')
+    if (a?.matches('.open')) from = a
+    else if (!open) return
+    else if (a?.matches('.shut') || outside(e)) {
+      e.preventDefault()
+      shut()
+    } else if (a) from = null
+  })
+  addEventListener('keydown', e => e.key === 'Escape' && open && shut())
+  addEventListener('hashchange', () => {
+    sync()
+    if (!open) from = null
+  })
+  sync()
+}
+</script>
+<script>
 // Decks: buttons, dots and arrow keys step the slides; each slide tells the scene which view to show
 for (const deck of document.querySelectorAll('.deck')) {
   const box = deck.querySelector('.slides'), slides = [...box.children], dots = [...deck.querySelector('.dots').children]
@@ -712,6 +1095,17 @@ for (const deck of document.querySelectorAll('.deck')) {
     }, 1300)
   })
 }
+</script>
+<script type="application/ld+json">
+{ "@context": "https://schema.org", "@graph": [
+  { "@type": "Person", "@id": "https://zafar.dev/#zafar", "name": "Ahmad Zafar", "jobTitle": "Tech lead", "url": "https://zafar.dev/", "address": { "@type": "PostalAddress", "addressLocality": "Tokyo", "addressCountry": "JP" }, "worksFor": { "@type": "Organization", "name": "CIS", "url": "https://cis-gk.com" } },
+  { "@type": "CreativeWork", "@id": "https://zafar.dev/#axa-details", "url": "https://zafar.dev/#axa-details", "name": "COBOL to serverless at AXA Japan", "creator": { "@id": "https://zafar.dev/#zafar" }, "sourceOrganization": { "@type": "Organization", "name": "AXA Japan" }, "temporalCoverage": "2023-05/2025-08", "keywords": "AWS serverless, AWS Glue, PySpark, Node.js, COBOL migration, data masking", "abstract": "Decades-old insurance workloads moved from COBOL to AWS while the business kept running. Pipelines and workflows became 10 times cheaper and 5 to 15 times faster." },
+  { "@type": "CreativeWork", "@id": "https://zafar.dev/#nexco-details", "url": "https://zafar.dev/#nexco-details", "name": "Highway traffic forecasting for NEXCO", "creator": { "@id": "https://zafar.dev/#zafar" }, "sourceOrganization": { "@type": "Organization", "name": "CIS" }, "keywords": "graph forecasting, probabilistic models, Python, traffic data", "abstract": "Congestion, accidents and travel time forecast from real highway data with a new probabilistic graph model. Research and a working proof of concept, trained for under $1,000 in total." },
+  { "@type": "CreativeWork", "@id": "https://zafar.dev/#site-details", "url": "https://zafar.dev/#site-details", "name": "AI checks for construction drawings", "creator": { "@id": "https://zafar.dev/#zafar" }, "sourceOrganization": { "@type": "Organization", "name": "CIS" }, "keywords": "vision AI, document generation, construction", "abstract": "Reads real construction drawings, flags the errors and issues the correction order as a PDF the site can act on." },
+  { "@type": "CreativeWork", "@id": "https://zafar.dev/#seekers-details", "url": "https://zafar.dev/#seekers-details", "name": "AI recruiting platform at Seekers", "creator": { "@id": "https://zafar.dev/#zafar" }, "sourceOrganization": { "@type": "Organization", "name": "Seekers" }, "temporalCoverage": "2018-08/2023", "keywords": "Nuxt, Directus, Algolia, Cloudflare, recruiting, CV parsing", "abstract": "Job ads, candidate chat, CV parsing and matching for a crowdsourced recruiting agency with more than 25,000 registered users and 4,000 companies. IT costs fell by 72% in two months." },
+  { "@type": "CreativeWork", "@id": "https://zafar.dev/#cars-details", "url": "https://zafar.dev/#cars-details", "name": "Global used-car price database", "creator": { "@id": "https://zafar.dev/#zafar" }, "sourceOrganization": { "@type": "Organization", "name": "CIS" }, "keywords": "data pipelines, Nuxt, Postgres, AI enrichment", "abstract": "Used-car listings from marketplaces worldwide, each with its price history, enriched by AI and ready to analyse." },
+  { "@type": "CreativeWork", "@id": "https://zafar.dev/#kokoromil-details", "url": "https://zafar.dev/#kokoromil-details", "name": "Local-first ECG monitoring for Kokoromil", "creator": { "@id": "https://zafar.dev/#zafar" }, "sourceOrganization": { "@type": "Organization", "name": "CIS" }, "keywords": "local-first IoT, ECG, Flutter, Bluetooth LE, MQTT5, medical compliance", "abstract": "A wearable ECG monitor designed to keep readings on site and flowing when the network drops. One engineer covers devices, apps, realtime backend and Japan's medical regulations." }
+] }
 </script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/" } }
