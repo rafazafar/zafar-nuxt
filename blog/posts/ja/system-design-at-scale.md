@@ -2,7 +2,7 @@
 title: "システムの成長に向き合った7年間で学んだこと"
 description: "モジュールの境界、データベースの負荷、チームが保守できる設計について、経験から振り返ります。"
 date: 2025-12-15
-image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=800"
+image: /covers/tower.jpg
 minRead: 2
 tags:
   - アーキテクチャ

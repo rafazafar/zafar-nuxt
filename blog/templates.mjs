@@ -4,10 +4,10 @@
 export const esc = s => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-const SITE = 'https://zafar.dev'
+export const SITE = 'https://zafar.dev'
 const RESUME = 'https://docs.google.com/document/d/e/2PACX-1vTqFnfyHNvn48h_-v__nIAxO77b1cJLzTVT_O5cpRvjzDlYLy6bwhQZcagAiF5dXc21eblTIPVgJy6y/pub'
 const MEETING = 'https://cal.com/zafar'
-const DEFAULT_OG = `${SITE}/home/profile.jpg`
+const DEFAULT_OG = `${SITE}/home/share.jpg`
 const FONTS = 'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700&family=Atkinson+Hyperlegible+Next:wght@400;700&family=JetBrains+Mono:wght@400;500;600&display=swap'
 
 // Runs in <head> before first paint so a theme picked on another page sticks (shared with public/index.html).
@@ -18,7 +18,9 @@ const dark=()=>r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-col
 const sync=()=>l.setAttribute('aria-pressed',String(dark()));
 l.addEventListener('click',()=>{r.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}sync()});sync()})()`
 
-function head({ lang, title, description, canonical, image, type = 'website', alternates = [], published, css }) {
+export const feedPath = blogPath => `${blogPath}feed.xml`
+
+function head({ lang, title, description, canonical, image, type = 'website', alternates = [], published, css, feed }) {
   const alt = alternates.map(a => `<link rel="alternate" hreflang="${a.lang}" href="${SITE}${a.path}">`).join('\n')
   return `<!doctype html>
 <html lang="${lang}">
@@ -30,11 +32,11 @@ function head({ lang, title, description, canonical, image, type = 'website', al
 <link rel="icon" href="/favicon.ico">
 <link rel="canonical" href="${SITE}${canonical}">
 ${alt}
-<meta property="og:type" content="${type}">
+${feed ? `<link rel="alternate" type="application/rss+xml" title="Zafar.dev" href="${feed}">\n` : ''}<meta property="og:type" content="${type}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${SITE}${canonical}">
-<meta property="og:image" content="${esc(image || DEFAULT_OG)}">
+<meta property="og:image" content="${esc(new URL(image || DEFAULT_OG, SITE))}">
 ${published ? `<meta property="article:published_time" content="${published}">\n` : ''}<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,15 +69,16 @@ function hello(s) {
   </section>`
 }
 
-function footer(s, langLinks) {
+function footer(s, langLinks, feed) {
   return `<footer>
     <span>${s.footer}</span>
     ${langLinks ? `<span class="langs">${langLinks}</span>` : ''}
+    <a href="${feed}">RSS</a>
   </footer>`
 }
 
 function shell({ s, blogPath, body, bodyClass, headArgs, langLinks }) {
-  return `${head(headArgs)}
+  return `${head({ ...headArgs, feed: feedPath(blogPath) })}
 <body class="${bodyClass}">
 ${masthead(s, blogPath, bodyClass === 'is-index')}
 <main class="page">
@@ -83,7 +86,7 @@ ${body}
 </main>
 <div class="page page-end">
   ${hello(s)}
-  ${footer(s, langLinks)}
+  ${footer(s, langLinks, feedPath(blogPath))}
 </div>
 <script>${LAMP_JS}</script>
 </body>
@@ -207,4 +210,35 @@ ${post.html}
       alternates
     }
   })
+}
+
+export function feed({ lang, s, posts, blogPath }) {
+  const items = posts.map(p => `  <item>
+    <title>${esc(p.title)}</title>
+    <link>${SITE}${p.path}</link>
+    <guid>${SITE}${p.path}</guid>
+    <pubDate>${new Date(`${p.date}T00:00:00Z`).toUTCString()}</pubDate>
+    <description>${esc(p.description)}</description>
+  </item>`).join('\n')
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>${esc(s.blogTitle)} | Zafar.dev</title>
+  <link>${SITE}${blogPath}</link>
+  <description>${esc(s.metaDescription)}</description>
+  <language>${lang}</language>
+  <atom:link href="${SITE}${feedPath(blogPath)}" rel="self" type="application/rss+xml"/>
+${items}
+</channel>
+</rss>
+`
+}
+
+// pages: [{ path, date? }]
+export function sitemap(pages) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages.map(p => `  <url><loc>${SITE}${p.path}</loc>${p.date ? `<lastmod>${p.date}</lastmod>` : ''}</url>`).join('\n')}
+</urlset>
+`
 }

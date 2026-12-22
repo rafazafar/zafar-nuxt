@@ -2,7 +2,7 @@
 title: "Was passiert, wenn eine Abhängigkeit ausfällt?"
 description: "Circuit Breaker, getrennte Ressourcen und geplante Fallbacks begrenzen die Folgen eines Ausfalls."
 date: 2025-10-15
-image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=800"
+image: /covers/x-ray.jpg
 minRead: 2
 tags:
   - Resilienz

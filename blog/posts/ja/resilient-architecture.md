@@ -2,7 +2,7 @@
 title: "依存先が停止したとき、どう動くか"
 description: "サーキットブレーカー、資源の分離、代替処理を使い、障害の影響と復旧方法を考えます。"
 date: 2025-10-15
-image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=800"
+image: /covers/x-ray.jpg
 minRead: 2
 tags:
   - レジリエンス

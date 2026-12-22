@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Notes | Zafar.dev</title>
+  <link>https://zafar.dev/ja/blog/</link>
+  <description>Zafarによる、プロダクト開発、リアルタイムシステム、Bluetooth、AIツールについてのメモ。</description>
+  <language>ja</language>
+  <atom:link href="https://zafar.dev/ja/blog/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>システムの成長に向き合った7年間で学んだこと</title>
+    <link>https://zafar.dev/ja/blog/system-design-at-scale/</link>
+    <guid>https://zafar.dev/ja/blog/system-design-at-scale/</guid>
+    <pubDate>Mon, 15 Dec 2025 00:00:00 GMT</pubDate>
+    <description>モジュールの境界、データベースの負荷、チームが保守できる設計について、経験から振り返ります。</description>
+  </item>
+  <item>
+    <title>後から振り返れる技術判断の進め方</title>
+    <link>https://zafar.dev/ja/blog/technical-decision-making/</link>
+    <guid>https://zafar.dev/ja/blog/technical-decision-making/</guid>
+    <pubDate>Fri, 28 Nov 2025 00:00:00 GMT</pubDate>
+    <description>時間がたった後の負担と、選択を変える難しさを確認してから、技術を選びます。</description>
+  </item>
+  <item>
+    <title>依存先が停止したとき、どう動くか</title>
+    <link>https://zafar.dev/ja/blog/resilient-architecture/</link>
+    <guid>https://zafar.dev/ja/blog/resilient-architecture/</guid>
+    <pubDate>Wed, 15 Oct 2025 00:00:00 GMT</pubDate>
+    <description>サーキットブレーカー、資源の分離、代替処理を使い、障害の影響と復旧方法を考えます。</description>
+  </item>
+  <item>
+    <title>肩書がなくても、チームを支える</title>
+    <link>https://zafar.dev/ja/blog/leading-without-authority/</link>
+    <guid>https://zafar.dev/ja/blog/leading-without-authority/</guid>
+    <pubDate>Sat, 20 Sep 2025 00:00:00 GMT</pubDate>
+    <description>技術的な信頼を得て、提案を話し合い、周囲のエンジニアを支えるためにできること。</description>
+  </item>
+  <item>
+    <title>DevOpsの日常業務でAIをどう使うか</title>
+    <link>https://zafar.dev/ja/blog/ai-in-devops/</link>
+    <guid>https://zafar.dev/ja/blog/ai-in-devops/</guid>
+    <pubDate>Tue, 05 Aug 2025 00:00:00 GMT</pubDate>
+    <description>アラートの整理、障害の兆候の確認、繰り返し作業の削減にAIを使う方法を考えます。</description>
+  </item>
+  <item>
+    <title>ウォークアップ・シンプル：すぐに仕事へ参加できる状態をつくる</title>
+    <link>https://zafar.dev/ja/blog/walk-up-simple/</link>
+    <guid>https://zafar.dev/ja/blog/walk-up-simple/</guid>
+    <pubDate>Sun, 20 Apr 2025 00:00:00 GMT</pubDate>
+    <description>目標、着手条件、完了条件を共有し、新しく来た人が取り組める仕事を見つけやすくします。</description>
+  </item>
+  <item>
+    <title>長く保守する製品でVueを選ぶ理由</title>
+    <link>https://zafar.dev/ja/blog/why-vue-is-the-most-reliable-framework-for-the-long-haul/</link>
+    <guid>https://zafar.dev/ja/blog/why-vue-is-the-most-reliable-framework-for-the-long-haul/</guid>
+    <pubDate>Sat, 15 Mar 2025 00:00:00 GMT</pubDate>
+    <description>読みやすいコンポーネント、周辺ツール、アプリの実行方法の選択肢について考えます。</description>
+  </item>
+  <item>
+    <title>TypeScriptの型を改善して、必要なテストに集中する</title>
+    <link>https://zafar.dev/ja/blog/write-better-typescript-and-less-unit-testing/</link>
+    <guid>https://zafar.dev/ja/blog/write-better-typescript-and-less-unit-testing/</guid>
+    <pubDate>Tue, 28 Jan 2025 00:00:00 GMT</pubDate>
+    <description>型検査と重複する確認を減らし、外部データの検証と動作テストを適切に使い分けます。</description>
+  </item>
+  <item>
+    <title>日々の作業で使うGitコマンド</title>
+    <link>https://zafar.dev/ja/blog/git-cheatsheet/</link>
+    <guid>https://zafar.dev/ja/blog/git-cheatsheet/</guid>
+    <pubDate>Sat, 23 Apr 2022 00:00:00 GMT</pubDate>
+    <description>変更の記録、ブランチ、一時保存、共有済みコミットの取り消しに使うコマンドをまとめます。</description>
+  </item>
+</channel>
+</rss>

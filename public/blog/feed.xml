@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Notes | Zafar.dev</title>
+  <link>https://zafar.dev/blog/</link>
+  <description>Notes by Zafar on building products, realtime systems, Bluetooth and AI tooling.</description>
+  <language>en</language>
+  <atom:link href="https://zafar.dev/blog/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>iOS Won't Poll Your BLE Device Like Android Can</title>
+    <link>https://zafar.dev/blog/ios-background-ble-is-not-android-background-ble/</link>
+    <guid>https://zafar.dev/blog/ios-background-ble-is-not-android-background-ble/</guid>
+    <pubDate>Sat, 04 Jul 2026 00:00:00 GMT</pubDate>
+    <description>A field-tested look at Core Bluetooth restoration, Android foreground services, and why locked-screen reconnect promises need evidence.</description>
+  </item>
+  <item>
+    <title>Designing Realtime Telemetry When Local Infrastructure Disappears</title>
+    <link>https://zafar.dev/blog/realtime-telemetry-unreliable-local-infrastructure/</link>
+    <guid>https://zafar.dev/blog/realtime-telemetry-unreliable-local-infrastructure/</guid>
+    <pubDate>Fri, 03 Jul 2026 00:00:00 GMT</pubDate>
+    <description>BLE, MQTT5, local brokers, and product decisions for systems where the network path is allowed to go away.</description>
+  </item>
+  <item>
+    <title>Building a BLE Reconnect Soak Tester</title>
+    <link>https://zafar.dev/blog/building-a-ble-reconnect-soak-tester/</link>
+    <guid>https://zafar.dev/blog/building-a-ble-reconnect-soak-tester/</guid>
+    <pubDate>Thu, 02 Jul 2026 00:00:00 GMT</pubDate>
+    <description>A practical testing approach for mobile apps that need evidence for Bluetooth reconnect behavior instead of another hopeful demo.</description>
+  </item>
+  <item>
+    <title>Stop Chasing Better Models, Build Harnesses Instead</title>
+    <link>https://zafar.dev/blog/stop-chasing-better-models-build-harnesses/</link>
+    <guid>https://zafar.dev/blog/stop-chasing-better-models-build-harnesses/</guid>
+    <pubDate>Fri, 12 Jun 2026 00:00:00 GMT</pubDate>
+    <description>How I use project rules, workflows, tools, and permissions to reduce repeated explanations in AI coding sessions.</description>
+  </item>
+  <item>
+    <title>What seven years of scaling systems taught me</title>
+    <link>https://zafar.dev/blog/system-design-at-scale/</link>
+    <guid>https://zafar.dev/blog/system-design-at-scale/</guid>
+    <pubDate>Mon, 15 Dec 2025 00:00:00 GMT</pubDate>
+    <description>The design choices I return to: clear boundaries, measured database load, and systems the team can maintain.</description>
+  </item>
+  <item>
+    <title>How I make technical decisions I can live with</title>
+    <link>https://zafar.dev/blog/technical-decision-making/</link>
+    <guid>https://zafar.dev/blog/technical-decision-making/</guid>
+    <pubDate>Fri, 28 Nov 2025 00:00:00 GMT</pubDate>
+    <description>A few questions about time, reversibility, and the team that will maintain the result.</description>
+  </item>
+  <item>
+    <title>What happens when a dependency fails?</title>
+    <link>https://zafar.dev/blog/resilient-architecture/</link>
+    <guid>https://zafar.dev/blog/resilient-architecture/</guid>
+    <pubDate>Wed, 15 Oct 2025 00:00:00 GMT</pubDate>
+    <description>Circuit breakers, resource isolation, and recovery paths that keep an outage from stopping everything.</description>
+  </item>
+  <item>
+    <title>Leading before you have the title</title>
+    <link>https://zafar.dev/blog/leading-without-authority/</link>
+    <guid>https://zafar.dev/blog/leading-without-authority/</guid>
+    <pubDate>Sat, 20 Sep 2025 00:00:00 GMT</pubDate>
+    <description>What helped me earn trust, discuss technical choices, and support other engineers without being their manager.</description>
+  </item>
+  <item>
+    <title>Where AI can help with everyday DevOps work</title>
+    <link>https://zafar.dev/blog/ai-in-devops/</link>
+    <guid>https://zafar.dev/blog/ai-in-devops/</guid>
+    <pubDate>Tue, 05 Aug 2025 00:00:00 GMT</pubDate>
+    <description>A practical look at grouping alerts, spotting trends, and reducing repetitive work in development and operations.</description>
+  </item>
+  <item>
+    <title>Walk-up simple: make it easy to join the work</title>
+    <link>https://zafar.dev/blog/walk-up-simple/</link>
+    <guid>https://zafar.dev/blog/walk-up-simple/</guid>
+    <pubDate>Sun, 20 Apr 2025 00:00:00 GMT</pubDate>
+    <description>Use shared context, clear starting conditions, and a definition of done so people can find useful work quickly.</description>
+  </item>
+  <item>
+    <title>Why I like Vue for projects that need to last</title>
+    <link>https://zafar.dev/blog/why-vue-is-the-most-reliable-framework-for-the-long-haul/</link>
+    <guid>https://zafar.dev/blog/why-vue-is-the-most-reliable-framework-for-the-long-haul/</guid>
+    <pubDate>Sat, 15 Mar 2025 00:00:00 GMT</pubDate>
+    <description>Readable components, useful tools, and room to change how an application runs.</description>
+  </item>
+  <item>
+    <title>Better TypeScript, more useful tests</title>
+    <link>https://zafar.dev/blog/write-better-typescript-and-less-unit-testing/</link>
+    <guid>https://zafar.dev/blog/write-better-typescript-and-less-unit-testing/</guid>
+    <pubDate>Tue, 28 Jan 2025 00:00:00 GMT</pubDate>
+    <description>Use types to reduce duplicate checks while keeping runtime validation and tests for behavior.</description>
+  </item>
+  <item>
+    <title>The Git commands I keep close by</title>
+    <link>https://zafar.dev/blog/git-cheatsheet/</link>
+    <guid>https://zafar.dev/blog/git-cheatsheet/</guid>
+    <pubDate>Sat, 23 Apr 2022 00:00:00 GMT</pubDate>
+    <description>A short reference for everyday changes, branches, temporary work, and undoing a shared commit.</description>
+  </item>
+</channel>
+</rss>
