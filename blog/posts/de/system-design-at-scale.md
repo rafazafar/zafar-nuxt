@@ -2,7 +2,7 @@
 title: "Was ich in sieben Jahren über Skalierung gelernt habe"
 description: "Klare Modulgrenzen, beobachtete Datenbanklast und Systeme, die das Team langfristig warten kann."
 date: 2025-12-15
-image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=800"
+image: /covers/tower.jpg
 minRead: 2
 tags:
   - Architektur

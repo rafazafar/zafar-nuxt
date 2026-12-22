@@ -2,7 +2,7 @@
 title: "What seven years of scaling systems taught me"
 description: "The design choices I return to: clear boundaries, measured database load, and systems the team can maintain."
 date: 2025-12-15
-image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=800"
+image: /covers/tower.jpg
 minRead: 2
 tags:
   - Architecture

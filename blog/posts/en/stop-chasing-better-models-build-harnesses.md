@@ -2,7 +2,7 @@
 title: "Stop Chasing Better Models, Build Harnesses Instead"
 description: "How I use project rules, workflows, tools, and permissions to reduce repeated explanations in AI coding sessions."
 date: 2026-06-12
-image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=800"
+image: /covers/scaffold.jpg
 minRead: 5
 ---
 

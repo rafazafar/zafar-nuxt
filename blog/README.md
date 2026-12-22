@@ -42,7 +42,7 @@ A translation is the same file name under `posts/ja/` or `posts/de/`. Posts that
 
 ## Good to know
 
-- `public/blog/`, `public/ja/blog/`, `public/de/blog/` and `public/404.html` are generated. Every build wipes and rewrites them, so edit the files in `blog/` instead.
+- `public/blog/`, `public/ja/blog/`, `public/de/blog/` (each with its `feed.xml`), `public/404.html` and `public/sitemap.xml` are generated. Every build wipes and rewrites them, so edit the files in `blog/` instead.
 - Don't write a `# Heading` at the top of a post. The title from the frontmatter is already the page's heading, so start sections at `##`.
 - Code fences get syntax highlighting. The supported languages are listed in `CODE_LANGS` in `build.mjs`.
 - The design tokens in `blog.css` are copied from `public/index.html`. When one changes, update the other.

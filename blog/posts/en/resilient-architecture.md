@@ -2,7 +2,7 @@
 title: "What happens when a dependency fails?"
 description: "Circuit breakers, resource isolation, and recovery paths that keep an outage from stopping everything."
 date: 2025-10-15
-image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=800"
+image: /covers/x-ray.jpg
 minRead: 3
 tags:
   - Resilience

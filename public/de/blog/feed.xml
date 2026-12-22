@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Notizen | Zafar.dev</title>
+  <link>https://zafar.dev/de/blog/</link>
+  <description>Notizen von Zafar über Produktentwicklung, Echtzeitsysteme, Bluetooth und KI-Werkzeuge.</description>
+  <language>de</language>
+  <atom:link href="https://zafar.dev/de/blog/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>Was ich in sieben Jahren über Skalierung gelernt habe</title>
+    <link>https://zafar.dev/de/blog/system-design-at-scale/</link>
+    <guid>https://zafar.dev/de/blog/system-design-at-scale/</guid>
+    <pubDate>Mon, 15 Dec 2025 00:00:00 GMT</pubDate>
+    <description>Klare Modulgrenzen, beobachtete Datenbanklast und Systeme, die das Team langfristig warten kann.</description>
+  </item>
+  <item>
+    <title>Technische Entscheidungen, mit denen das Team arbeiten kann</title>
+    <link>https://zafar.dev/de/blog/technical-decision-making/</link>
+    <guid>https://zafar.dev/de/blog/technical-decision-making/</guid>
+    <pubDate>Fri, 28 Nov 2025 00:00:00 GMT</pubDate>
+    <description>Fragen zu Zeit, Umkehrbarkeit und den Menschen, die das Ergebnis betreiben werden.</description>
+  </item>
+  <item>
+    <title>Was passiert, wenn eine Abhängigkeit ausfällt?</title>
+    <link>https://zafar.dev/de/blog/resilient-architecture/</link>
+    <guid>https://zafar.dev/de/blog/resilient-architecture/</guid>
+    <pubDate>Wed, 15 Oct 2025 00:00:00 GMT</pubDate>
+    <description>Circuit Breaker, getrennte Ressourcen und geplante Fallbacks begrenzen die Folgen eines Ausfalls.</description>
+  </item>
+  <item>
+    <title>Führen, bevor der Titel kommt</title>
+    <link>https://zafar.dev/de/blog/leading-without-authority/</link>
+    <guid>https://zafar.dev/de/blog/leading-without-authority/</guid>
+    <pubDate>Sat, 20 Sep 2025 00:00:00 GMT</pubDate>
+    <description>Wie ich Vertrauen aufbaue, technische Vorschläge bespreche und Kollegen ohne Weisungsbefugnis unterstütze.</description>
+  </item>
+  <item>
+    <title>Wo KI im DevOps-Alltag helfen kann</title>
+    <link>https://zafar.dev/de/blog/ai-in-devops/</link>
+    <guid>https://zafar.dev/de/blog/ai-in-devops/</guid>
+    <pubDate>Tue, 05 Aug 2025 00:00:00 GMT</pubDate>
+    <description>Meldungen gruppieren, Trends erkennen und wiederkehrende Arbeit in Entwicklung und Betrieb reduzieren.</description>
+  </item>
+  <item>
+    <title>Walk-up Simple: schnell in die Arbeit finden</title>
+    <link>https://zafar.dev/de/blog/walk-up-simple/</link>
+    <guid>https://zafar.dev/de/blog/walk-up-simple/</guid>
+    <pubDate>Sun, 20 Apr 2025 00:00:00 GMT</pubDate>
+    <description>Gemeinsamer Kontext, klare Startbedingungen und eine Definition of Done erleichtern den Einstieg.</description>
+  </item>
+  <item>
+    <title>Warum ich Vue für langfristige Projekte mag</title>
+    <link>https://zafar.dev/de/blog/why-vue-is-the-most-reliable-framework-for-the-long-haul/</link>
+    <guid>https://zafar.dev/de/blog/why-vue-is-the-most-reliable-framework-for-the-long-haul/</guid>
+    <pubDate>Sat, 15 Mar 2025 00:00:00 GMT</pubDate>
+    <description>Verständliche Komponenten, nützliche Werkzeuge und Spielraum beim Betrieb einer Anwendung.</description>
+  </item>
+  <item>
+    <title>Bessere TypeScript-Typen, sinnvollere Tests</title>
+    <link>https://zafar.dev/de/blog/write-better-typescript-and-less-unit-testing/</link>
+    <guid>https://zafar.dev/de/blog/write-better-typescript-and-less-unit-testing/</guid>
+    <pubDate>Tue, 28 Jan 2025 00:00:00 GMT</pubDate>
+    <description>Doppelte Typprüfungen vermeiden und Validierung sowie Verhaltenstests gezielt einsetzen.</description>
+  </item>
+  <item>
+    <title>Git-Befehle zum Nachschlagen</title>
+    <link>https://zafar.dev/de/blog/git-cheatsheet/</link>
+    <guid>https://zafar.dev/de/blog/git-cheatsheet/</guid>
+    <pubDate>Sat, 23 Apr 2022 00:00:00 GMT</pubDate>
+    <description>Eine kurze Hilfe für Änderungen, Branches, unfertige Arbeit und das Rückgängigmachen geteilter Commits.</description>
+  </item>
+</channel>
+</rss>

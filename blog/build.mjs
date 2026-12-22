@@ -4,7 +4,8 @@
 //   bun run blog          build once
 //   bun run blog:watch    rebuild whenever something in blog/ changes
 //
-// Writes public/blog/**, public/ja/blog/**, public/de/blog/** and public/404.html
+// Writes public/blog/**, public/ja/blog/**, public/de/blog/** (pages and feed.xml),
+// public/404.html and public/sitemap.xml
 // (all generated, don't edit by hand).
 
 import fs from 'node:fs'
@@ -15,7 +16,7 @@ import { Marked } from 'marked'
 import { createHighlighter } from 'shiki'
 import { parse as parseYaml } from 'yaml'
 import { LANGS, DEFAULT_LANG } from './strings.mjs'
-import { indexPage, postPage, notFoundPage, esc } from './templates.mjs'
+import { indexPage, postPage, notFoundPage, feed, sitemap, esc } from './templates.mjs'
 
 const BLOG = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(BLOG, '..')
@@ -145,6 +146,7 @@ export function build() {
     const s = LANGS[lang]
     const posts = all[lang]
     write(path.join(outDir(lang), 'index.html'), indexPage({ lang, s, posts, blogPath: blogPath(lang), css, alternates: indexAlternates }))
+    write(path.join(outDir(lang), 'feed.xml'), feed({ lang, s, posts, blogPath: blogPath(lang) }))
 
     posts.forEach((post, i) => {
       const alternates = withPosts
@@ -165,6 +167,11 @@ export function build() {
 
   // the site-wide 404 (wrangler.jsonc serves it for any missing path)
   write(path.join(PUBLIC, '404.html'), notFoundPage({ s: LANGS[DEFAULT_LANG], css, blogPath: blogPath(DEFAULT_LANG) }))
+
+  write(path.join(PUBLIC, 'sitemap.xml'), sitemap([
+    { path: '/' },
+    ...withPosts.flatMap(l => [{ path: blogPath(l), date: all[l][0].date }, ...all[l]])
+  ]))
 
   console.log(`blog: ${count} posts (${withPosts.map(l => `${l} ${all[l].length}`).join(', ')}) in ${Date.now() - t0}ms`)
 }

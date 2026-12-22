@@ -1,5 +1,6 @@
 // The 0-to-1 chapter: one clinic floor, run like a management game.
-// Patients queue at the door and walk the rooms; each slide changes the floor and the queue shows the result.
+// Patients queue at the door and walk the rooms; each stage changes the floor and the queue shows the result.
+// The building follows the scroll, forwards and back. The people in it live on their own clock.
 import * as THREE from 'three'
 
 const C = new THREE.Color()
@@ -172,7 +173,6 @@ export function buildHospital (scene, body, rnd) {
     .box(.12, 1.1, .12, 6.25, .1, -.75, steel, false)
     .box(.12, 1.1, .12, 6.25, .1, .75, steel, false)
     .done()
-  shell.s = shell.w = 0
 
   // the napkin version: plot, eight rooms, a door, every line drawn twice
   const napV = []
@@ -286,30 +286,30 @@ export function buildHospital (scene, body, rnd) {
   const info = { wait: 0, treated: 0, pWait: new THREE.Vector3(), pOut: new THREE.Vector3() }
   const amber = new THREE.Color(), teal = new THREE.Color(), hanko = new THREE.Color()
 
-  // o: on (0..1 chapter visibility), step (slide index), k (easing step), t, dt, night, ink, soft
+  // o: on (0..1 chapter visibility), at (0..7 through the stages, whole numbers are finished ones), k (easing step), t, dt, night, ink, soft
   return function update (o) {
     root.visible = o.on > .01
     if (!root.visible) {
       st.treated = 0
       return info
     }
-    const { step, k, t, dt, on } = o
-    const to = (key, v) => { st[key] += (v - st[key]) * k }
-    to('poc', step >= 1 ? 1 : 0)
-    to('idea', step === 0 ? 1 : 0)
-    to('staff', step >= 3 ? 1 : 0)
-    to('flow', step >= 5 ? 1 : 0)
-    to('known', step >= 6 ? 1 : 0)
-    st.ap = clamp(st.ap + dt / 2.4 * (step >= 2 ? 1 : -1))
-    st.re = clamp(st.re + dt / 3 * (step >= 4 ? 1 : -1))
-    st.liveT = step >= 3 ? st.liveT + dt : 0
+    const { at, k, t, dt, on } = o
+    // the last stage that is finished, and how far along any one stage is
+    const step = Math.floor(at + .01), up = n => clamp((at - n + .7) / .7)
+    st.poc = ease(up(1))
+    st.idea = 1 - st.poc
+    st.ap = up(2)
+    st.staff = ease(up(3))
+    st.re = up(4)
+    st.flow = ease(up(5))
+    st.known = ease(up(6))
+    // the inspector's round runs on time, but never lags behind the scroll
+    st.liveT = at > 2.3 ? Math.max(st.liveT + dt, (at - 2.3) * 8) : 0
     teal.set('#12a08c').lerp(C.set('#63e0dc'), o.night)
     amber.set('#d9902b').lerp(C.set('#ffb347'), o.night)
     hanko.set('#d23c2f').lerp(C.set('#ff6b5c'), o.night)
 
-    shell.s += ((step >= 2 ? 1 : 0) - shell.s) * k
-    shell.w += ((step >= 1 ? 1 : 0) - shell.w) * k
-    shell.set(shell.s, shell.w, on, o.ink, o.soft)
+    shell.set(ease(clamp(st.ap * 2)), st.poc, on, o.ink, o.soft)
     nap.material.opacity = st.idea * on * .9
     nap.material.color.copy(o.ink)
 
@@ -352,9 +352,9 @@ export function buildHospital (scene, body, rnd) {
     leds.material.opacity = by.IT.v * on * (broken ? (Math.sin(t * 12) > 0 ? 1 : .2) : 1)
     leds.material.color.set(broken ? '#ff5a4a' : '#4fd49a')
 
-    // patients
-    const desks = step >= 5 ? 2 : 1, speed = step >= 5 ? 2.1 : 1.5
-    st.spawn -= dt
+    // patients, sped up like a time-lapse so the queue answers within a scroll or two
+    const desks = step >= 5 ? 2 : 1, speed = step >= 5 ? 2.1 : 1.5, pt = dt * 1.8
+    st.spawn -= pt
     if (st.spawn <= 0 && queue.length < CAP) {
       const p = pool.find(q => !q.on)
       if (p) {
@@ -369,11 +369,13 @@ export function buildHospital (scene, body, rnd) {
       if (step === 1 && !st.booth) {
         st.booth = head
         head.seq = poc()
+        head.need = 1
       } else if (step >= 2) {
         const d = st.desks[0] ? (desks > 1 && !st.desks[1] ? 1 : -1) : 0
         if (d >= 0) {
           st.desks[d] = head
           head.seq = full(d, st.n % 3, st.n % 2, step >= 5)
+          head.need = 2
           st.n++
         }
       }
@@ -387,35 +389,40 @@ export function buildHospital (scene, body, rnd) {
     for (const p of pool) {
       let sc = 0
       if (p.on) {
-        if (!p.seq) {
+        // scrolled back to before the rooms this one is walking through: they fade out with them
+        const lost = p.seq && at < p.need - .3
+        if (lost) {
+          st.desks = st.desks.map(d => d === p ? null : d)
+          if (st.booth === p) st.booth = null
+          p.on = p.s > .02
+        } else if (!p.seq) {
           const d = P.copy(slot(queue.indexOf(p), P2)).sub(p.pos), l = d.length()
-          if (l > .01) p.pos.addScaledVector(d, Math.min(1, speed * dt / l))
+          if (l > .01) p.pos.addScaledVector(d, Math.min(1, speed * pt / l))
           p.tone = 1
         } else {
           const n = p.seq[p.at]
           if (n[0] === 'w') {
-            p.wait += dt
+            p.wait += pt
             if (p.wait >= n[1]) {
               if (n[2] === 'desk') st.desks[st.desks.indexOf(p)] = null
               if (n[2] === 'booth') st.booth = null
               if (n[2]) p.tone = n[2] === 'desk' ? 0 : 2
+              if (p.tone === 2 && n[2]) st.treated++
               p.wait = 0
               p.at++
             }
           } else {
-            const d = resolve(n, P).sub(p.pos), l = d.length(), mv = speed * dt
+            const d = resolve(n, P).sub(p.pos), l = d.length(), mv = speed * pt
             if (l <= mv) {
               p.pos.add(d)
               p.at++
             } else p.pos.addScaledVector(d, mv / l)
           }
-          if (p.at >= p.seq.length) {
-            p.on = false
-            st.treated++
-          } else if (p.at === p.seq.length - 1) p.fade = clamp(p.pos.distanceTo(resolve(p.seq[p.at], P)) / 1.2)
+          if (p.at >= p.seq.length) p.on = false
+          else if (p.at === p.seq.length - 1) p.fade = clamp(p.pos.distanceTo(resolve(p.seq[p.at], P)) / 1.2)
           else p.fade = 1
         }
-        p.s += ((p.on ? 1 : 0) - p.s) * Math.min(1, k * 3)
+        p.s += ((p.on && !lost ? 1 : 0) - p.s) * Math.min(1, k * 3)
         sc = p.s * (p.seq ? p.fade : 1) * .88
       }
       P.copy(p.pos)
@@ -455,7 +462,7 @@ export function buildHospital (scene, body, rnd) {
     folk.castShadow = on > .5
 
     // routes: the old walk stays as a ghost while the new one draws in and carries a pulse
-    st.f = step >= 5 ? Math.min(1, st.f + dt / 2.2) : 0
+    st.f = clamp(up(5) * 1.4 - .4)
     oldRoute.material.opacity = st.flow * on * mix(.8, .4, st.f)
     oldRoute.material.color.copy(hanko)
     newRoute.geometry.setDrawRange(0, Math.ceil(st.f * newRoute.userData.n / 6) * 6)

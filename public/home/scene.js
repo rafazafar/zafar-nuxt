@@ -23,11 +23,18 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const ease = k => k * k * (3 - 2 * k)
 const easeOut = k => 1 - Math.pow(1 - k, 3)
 const mix = (a, b, t) => a + (b - a) * t
+// a camera stop as an orbit: the point it looks at, then yaw, pitch and log distance from there.
+// Moving between orbits swings the camera round the block instead of cutting straight across it.
+const orbit = ([p, a]) => {
+  const x = p[0] - a[0], y = p[1] - a[1], z = p[2] - a[2], r = Math.hypot(x, y, z)
+  return [...a, Math.atan2(x, z), Math.asin(y / r), Math.log(r)]
+}
 
 const PAL = {
   bgDay: col('#f3f5f1'), bgNight: col('#121827'), bgDusk: col('#f7ecdc'), bgDuskNight: col('#1c1826'), bgX: col('#0a111d'),
   inkDay: col('#2c4a86'), inkNight: col('#8fb4ff'), softDay: col('#5b6480'), softNight: col('#7f8fb8'),
   teal: col('#63e0dc'), xdark: col('#0c2630'), red: col('#ff6b62'), amber: col('#ffb347'),
+  blueDay: col('#3f74b5'), blueNight: col('#173a63'),
   sunDay: col('#ffffff'), sunNight: col('#9fb2ff'), sunDusk: col('#ffc48a'), white: col('#ffffff')
 }
 
@@ -35,16 +42,18 @@ const PAL = {
 const CAM = {
   hero: [[50, 42, 65], [1, 6, 0]],
   ...Object.fromEntries(PROJECTS.map(p => [p.key, p.cam])),
+  ...Object.fromEntries(PROJECTS.flatMap(p => (p.sheet || []).map((cam, i) => [`${p.key}-${i}`, cam]))),
   xray: [[42, 20, 64], [0, 4.5, 0]],
   people: [[24, 7, 30], [1, 2, 2]],
-  people2: [[17, 4.5, 9], [8.5, 1.6, -1.5]],
   people3: [[-3, 5.5, 25], [-12, 1.2, 12.5]],
   people4: [[22, 4, 8], [2, 1.6, 1]],
   people5: [[32, 15, 38], [0, 3, 0]],
   zero: [[1, 19, 29.5], [-10.75, 0, 9.9]],
-  zero2: [[4, 23.5, 34.5], [-10.75, 0, 9.9]],
+  zero2: [[12, 22, 29], [-10.75, 0, 9.9]],
   plan: [[0, 96, 2], [0, 0, 1.5]]
 }
+// a stop the visitor scrolls through: the camera drifts from its first view to this one on the way
+const DRIFT = { zero: 'zero2' }
 const KEYS = PROJECTS.map(p => p.key)
 const OPEN = Object.fromEntries(PROJECTS.map(p => [p.key, p.open || 0]))
 const WARM = new THREE.Color('#ffd08a')
@@ -127,11 +136,12 @@ function start () {
   }
   stages[0].base = stages[1].base = true
   // the 0-to-1 chapter flattens the block back to a plan and runs one clinic floor on it
-  const Z = { on: 0, step: 0 }
+  // (at: 0 to 7 through its stages, eased towards what the scroll asks for)
+  const Z = { on: 0, at: 0, to: 0 }
   const zTarget = s => {
     if (s === stages[0]) return .55
     if (s.key === 'kokoromil' || s.veh || !(s.base || s.key)) return 0
-    return Z.step ? .3 : 0
+    return .3 * clamp(Z.at)
   }
   for (const s of stages) s.z = 1
 
@@ -358,6 +368,8 @@ function start () {
     return r
   }
   const rays = Array.from({ length: NR }, () => aim({}))
+  // under reduced motion they hang in the air instead of flying in
+  if (reduced) for (const r of rays) r.u = .3 + Math.random() * .6
   const pings = Array.from({ length: 14 }, () => {
     const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }))
     m.userData.life = 1
@@ -457,6 +469,14 @@ function start () {
   composer.addPass(new OutputPass())
 
   let W = 1, H = 1
+  // keep the block clear of the copy: to the right on wide screens, up top on narrow ones,
+  // and further still beside an open project sheet (aside: 0 to 1)
+  let aside = 0
+  function frameUp () {
+    if (W >= 900) camera.setViewOffset(W, H, -W * mix(.15, .25, aside), H * .02, W, H)
+    else camera.setViewOffset(W, H, 0, H * mix(.2, .28, aside), W, H)
+    camera.updateProjectionMatrix()
+  }
   function resize () {
     W = innerWidth
     H = innerHeight
@@ -465,10 +485,7 @@ function start () {
     composer.setPixelRatio(renderer.getPixelRatio())
     composer.setSize(W, H)
     camera.aspect = W / H
-    // keep the block clear of the copy: to the right on wide screens, up top on narrow ones
-    if (W >= 900) camera.setViewOffset(W, H, -W * .15, H * .02, W, H)
-    else camera.setViewOffset(W, H, 0, H * .2, W, H)
-    camera.updateProjectionMatrix()
+    frameUp()
   }
   addEventListener('resize', resize)
   resize()
@@ -478,7 +495,7 @@ function start () {
   const T = { x: 0, warm: 0, draft: 0, focus: 0 }
   // how far each project is opened up; only the one the camera is on
   const F = Object.fromEntries(KEYS.map(k => [k, 0]))
-  let buildStart = performance.now(), camKey = 'hero', covered = false, over = false, inZero = false, pinned = null, unpin = 0
+  let buildStart = performance.now(), camKey = 'hero', covered = false, over = false, inZero = false, pinned = null, unpin = 0, here = null, shot = null
   const BUILD_MS = 9000
   const sections = [...document.querySelectorAll('[data-cam]')]
   const solid = document.querySelector('.solid')
@@ -494,12 +511,19 @@ function start () {
       if (r.top < H * .5 && r.bottom > H * .5) s = null
     }
     if (pinned) s = pinned
+    if (s !== here) {
+      here?.classList.remove('here')
+      s?.classList.add('here')
+      here = s
+    }
     over = !s
     if (!s) {
       root.dataset.mode = 'built'
       return
     }
     camKey = s.dataset.cam
+    // the part of an open sheet being read, if there is one
+    shot = s.dataset.shot || null
     const mode = s.dataset.mode || 'built'
     if (root.dataset.mode !== mode) root.dataset.mode = mode
     T.x = mode === 'xray' ? 1 : 0
@@ -507,7 +531,8 @@ function start () {
     T.draft = mode === 'draft' ? 1 : 0
     T.focus = camKey === 'nexco' ? 1 : 0
     inZero = s.id === 'zero'
-    Z.step = inZero ? +s.dataset.step || 0 : 5
+    // a link to the chapter lands on its start, so don't play the end of it on the way there
+    if (inZero) Z.to = pinned ? 0 : +s.dataset.at || 0
   }
   addEventListener('scroll', readScroll, { passive: true })
   readScroll()
@@ -534,7 +559,9 @@ function start () {
     const el = a && document.getElementById(a.getAttribute('href').slice(1))
     if (el?.dataset.cam) flyTo(el)
   }, true)
-  document.getElementById('replay')?.addEventListener('click', () => {
+  const replay = document.getElementById('replay')
+  if (replay) replay.hidden = reduced
+  replay?.addEventListener('click', () => {
     buildStart = performance.now()
     S.build = 0
   })
@@ -548,24 +575,20 @@ function start () {
   })
 
   // the buildings link to their projects too, not just their tags,
-  // the title block signs off to the contact section,
-  // and clicking past the block from a project flies back out to the whole of it
+  // and the title block signs off to the contact section
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2()
   const block = stages.flatMap(s => [s.solid, s.lit, s.dark].filter(Boolean).map(m => (m.userData.key = KEYS.includes(s.key) ? s.key : null, m)))
   title.userData.key = 'hello'
   block.push(title)
   const tagOf = Object.fromEntries(KEYS.map((key, i) => [key, tags[i].el]))
-  const top = document.getElementById('top')
   // only on empty page, so links, buttons and copy keep their own clicks
   const bare = el => el === document.body || el === root || el.tagName === 'MAIN' || el.classList?.contains('ch')
-  // a project's key, 'hello' for the title block, 'out' for empty space around a project stop, or null
+  // a project's key, 'hello' for the title block, or null
   function pick (e) {
-    if (over || covered || (root.dataset.mode || 'built') !== 'built' || !bare(e.target)) return null
+    if (over || covered || shot || (root.dataset.mode || 'built') !== 'built' || !bare(e.target)) return null
     ndc.set(e.clientX / W * 2 - 1, -(e.clientY / H) * 2 + 1)
     ray.setFromCamera(ndc, camera)
-    const hit = ray.intersectObjects(block, false).find(h => h.object.material.opacity > .5)
-    if (hit) return hit.object.userData.key
-    return KEYS.includes(camKey) ? 'out' : null
+    return ray.intersectObjects(block, false).find(h => h.object.material.opacity > .5)?.object.userData.key ?? null
   }
   let hot = null
   addEventListener('pointermove', e => {
@@ -574,26 +597,66 @@ function start () {
     if (key === hot) return
     tagOf[hot]?.classList.remove('hot')
     tagOf[key]?.classList.add('hot')
-    root.style.cursor = key === 'out' ? 'zoom-out' : key ? 'pointer' : ''
+    root.style.cursor = key ? 'pointer' : ''
     hot = key
   })
   addEventListener('click', e => {
     const key = pick(e)
     if (!key) return
-    const el = key === 'out' ? top : document.getElementById(key === 'hello' ? key : `p-${key}`)
+    const el = document.getElementById(key === 'hello' ? key : `p-${key}`)
     flyTo(el)
     // setting the hash it already has wouldn't scroll
     if (location.hash === `#${el.id}`) el.scrollIntoView()
     else location.hash = el.id
   })
 
-  const pos = V(...CAM.hero[0]), at = V(...CAM.hero[1]), tp = V(), ta = V(), UP = V(0, 1, 0)
-  const bg = col(0), ink = col(0), soft = col(0), tc = col(0)
-  let last = performance.now(), zoom = 1, drop = 0
+  // the camera rig: an orbit plus the portrait zoom and drop, each channel a critically damped spring.
+  // It leaves a stop from rest, eases into the next, and keeps its speed if the visitor scrolls on mid-flight.
+  const goalOf = key => {
+    if (DRIFT[key]) {
+      const end = viewOf(DRIFT[key])
+      return viewOf(key).map((v, i) => mix(v, end[i], Z.at / 7))
+    }
+    return viewOf(key)
+  }
+  const viewOf = key => {
+    const tall = camera.aspect < 1
+    // portrait screens pull the camera back to fit the block; some stops read better closer in
+    return [...orbit((tall && TALL[key]) || CAM[key] || CAM.hero), tall ? NARROW[key] || 1 : 1, tall ? DROP[key] || 0 : 0]
+  }
+  const rig = goalOf(camKey), vel = rig.map(() => 0), at = V()
+  let flying = camKey, pace = 2.5, arrived = true
+  function fly (dt) {
+    const view = shot || camKey, goal = goalOf(view)
+    // the short way round
+    goal[3] += Math.round((rig[3] - goal[3]) / (Math.PI * 2)) * Math.PI * 2
+    const left = Math.hypot(goal[0] - rig[0], goal[1] - rig[1], goal[2] - rig[2]) / 20 + Math.abs(goal[3] - rig[3]) + Math.abs(goal[4] - rig[4]) + Math.abs(goal[5] - rig[5])
+    if (flying !== view) {
+      flying = view
+      arrived = false
+      // longer trips take longer: about 1.3s for a step next door, 2s across the block
+      pace = mix(3, 1.95, clamp(left / 2.5))
+    }
+    arrived ||= left < .2
+    if (reduced) return goal.forEach((g, i) => { rig[i] = g })
+    const e = Math.exp(-pace * dt)
+    goal.forEach((g, i) => {
+      const d = rig[i] - g, q = (vel[i] + pace * d) * dt
+      vel[i] = (vel[i] - pace * q) * e
+      rig[i] = g + (d + q) * e
+    })
+  }
+  const bg = col(0), ink = col(0), soft = col(0), tc = col(0), blue = col(0)
+  // into the x-ray by way of blueprint blue: straight from paper to night is a muddy grey halfway
+  const toXray = (c, to, x) => x < .5 ? c.lerp(blue, x * 2) : c.copy(blue).lerp(to, x * 2 - 1)
+  // reduced motion stops the clock at a moment when nothing is mid-alarm: ambulance parked, rack up, breach patched
+  const STILL = 53
+  let settled = -1
+  let last = performance.now()
 
   function frame (now) {
     requestAnimationFrame(frame)
-    const dt = Math.min(.05, (now - last) / 1000), t = now / 1000
+    const dt = reduced ? 0 : Math.min(.05, (now - last) / 1000), t = reduced ? STILL : now / 1000
     last = now
     if (document.hidden || covered) return
     if (!reduced) S.build = clamp((now - buildStart) / BUILD_MS)
@@ -614,7 +677,8 @@ function start () {
     // light and colour
     bg.copy(PAL.bgDay).lerp(PAL.bgNight, N)
     tc.copy(PAL.bgDusk).lerp(PAL.bgDuskNight, N)
-    bg.lerp(tc, Wm).lerp(PAL.bgX, X)
+    blue.copy(PAL.blueDay).lerp(PAL.blueNight, N)
+    toXray(bg.lerp(tc, Wm), PAL.bgX, X)
     scene.background.copy(bg)
     scene.fog.color.copy(bg)
     ink.copy(PAL.inkDay).lerp(PAL.inkNight, N)
@@ -624,9 +688,17 @@ function start () {
     sun.position.set(mix(-24, -34, Wm), mix(38, 16, Wm), mix(20, 12, Wm))
     hemi.intensity = mix(mix(1.05, .34, N), mix(.8, .4, N), Wm) * (1 - X * .7)
     shadowMat.opacity = mix(.2, .3, Math.max(N, Wm)) * (1 - X) * (1 - D)
+    Z.at = Z.on < .02 || reduced ? Z.to : Z.at + (Z.to - Z.at) * (1 - Math.exp(-dt * 9))
     Z.on += ((inZero ? 1 : 0) - Z.on) * k
     const zo = Z.on
-    const clinic = hospital({ on: zo, step: Z.step, k, t, dt, night: N, ink, soft })
+    const visit = dt => hospital({ on: zo, at: Z.at, k, t, dt, night: N, ink, soft })
+    // with the clock stopped, play each stage of the clinic out of sight and show how it ends up
+    const stage = Math.floor(Z.at + .01)
+    if (reduced && inZero && stage !== settled) {
+      settled = stage
+      for (let i = 0; i < 400; i++) visit(.05)
+    }
+    const clinic = visit(dt)
     const glow = Math.max(N * .62, Wm * mix(.7, .95, N)) * (1 - X) * (1 - zo)
     bloom.strength = X * .32 + N * .18 * (1 - X) + Wm * .1
     for (const g of grids) {
@@ -654,7 +726,7 @@ function start () {
         m.opacity = op
         m.transparent = op < .999
         m.depthWrite = X < .5 && open < .3
-        m.color.copy(PAL.white).lerp(PAL.xdark, X).multiplyScalar(1 - dim)
+        toXray(m.color.copy(PAL.white), PAL.xdark, X).multiplyScalar(1 - dim)
         m.emissive.copy(bg).multiplyScalar(dim)
         s.solid.visible = op > .004
         s.solid.castShadow = c > .5 && X < .5
@@ -777,13 +849,13 @@ function start () {
       holters.geometry.attributes.position.needsUpdate = true
       holters.material.size = .3 + Math.max(0, beat(t * 1.1)) * .22
       const sa = sparks.geometry.attributes.position.array
-      fixers.forEach((q, i) => {
+      if (!reduced || !sa[0]) fixers.forEach((q, i) => {
         for (let j = 0; j < 4; j++) sa.set([q[0] + .22 + (Math.random() - .5) * .3, q[1] + .12 + Math.random() * .3, q[2] + (Math.random() - .5) * .3], (i * 4 + j) * 3)
       })
       sparks.geometry.attributes.position.needsUpdate = true
     }
     for (const m of liveMats) m.opacity = pc * (1 - X)
-    sparks.material.opacity *= Math.random() > .35 ? 1 : 0
+    if (!reduced) sparks.material.opacity *= Math.random() > .35 ? 1 : 0
 
     // x-ray
     xg.visible = X > .01 || anyF > .01
@@ -803,7 +875,7 @@ function start () {
         tmp.lerpVectors(p[s - 1], p[s], (d - p.len[s - 1]) / (p.len[s] - p.len[s - 1])).toArray(arr, i * 3)
       })
       packetGeo.attributes.position.needsUpdate = true
-      for (let i = 0; i < 3; i++) twSet(Math.floor(Math.random() * NT))
+      for (let i = 0; i < 3 && !reduced; i++) twSet(Math.floor(Math.random() * NT))
       twGeo.attributes.position.needsUpdate = true
       scan.position.x = (t * 5) % 42 - 21
       lot.cars.forEach(([x, z], i) => {
@@ -899,21 +971,23 @@ function start () {
     }
 
     // camera
-    const stop = (camera.aspect < 1 && TALL[camKey]) || CAM[camKey] || CAM.hero
-    const ck = reduced ? 1 : 1 - Math.exp(-dt * 2.1)
-    pos.lerp(tp.set(...stop[0]), ck)
-    at.lerp(ta.set(...stop[1]), ck)
-    mouse.sx += (mouse.x - mouse.sx) * k
-    mouse.sy += (mouse.y - mouse.sy) * k
+    fly(dt)
+    const beside = shot ? 1 : 0
+    if (aside !== beside) {
+      aside = Math.abs(beside - aside) < .001 ? beside : aside + (beside - aside) * k
+      frameUp()
+    }
+    const [, , , yaw, pitch, dist, zoom, drop] = rig
+    at.fromArray(rig)
+    if (!reduced) {
+      mouse.sx += (mouse.x - mouse.sx) * k
+      mouse.sy += (mouse.y - mouse.sy) * k
+    }
     const sway = reduced ? 0 : Math.sin(t * .11) * .09 + mouse.sx * .14 - (1 - ease(clamp(S.build * 1.15))) * .5
-    // portrait screens pull the camera back to fit the block; some stops read better closer in
-    zoom += ((camera.aspect < 1 ? NARROW[camKey] || 1 : 1) - zoom) * ck
-    drop += ((camera.aspect < 1 ? DROP[camKey] || 0 : 0) - drop) * ck
     const far = Math.max(1, 1.5 / camera.aspect) * zoom
     scene.fog.near = 95 * far
     scene.fog.far = 210 * far
-    tmp.copy(pos).sub(at).multiplyScalar(far).applyAxisAngle(UP, sway)
-    camera.position.copy(at).add(tmp)
+    camera.position.setFromSphericalCoords(Math.exp(dist) * far, Math.PI / 2 - pitch, yaw + sway).add(at)
     camera.position.y += mouse.sy * -2.5 * (1 - D)
     camera.position.y -= drop
     camera.lookAt(tmp.copy(at).setY(at.y - drop))
@@ -928,14 +1002,14 @@ function start () {
       g.el.style.transform = `translate(${((tmp.x * .5 + .5) * W).toFixed(1)}px, ${((-tmp.y * .5 + .5) * H).toFixed(1)}px) translate(-50%, -100%)`
     }
     for (const g of notes) {
-      const on = camKey === g.stop && F[g.stop] > .75 && done > .5
+      const on = camKey === g.stop && !shot && arrived && done > .5
       g.el.classList.toggle('on', on)
       if (!on) continue
       tmp.copy(g.pos).project(camera)
       g.el.style.transform = `translate(${((tmp.x * .5 + .5) * W).toFixed(1)}px, ${((-tmp.y * .5 + .5) * H).toFixed(1)}px) translate(-50%, -100%)`
     }
     counters.forEach((g, i) => {
-      const on = !over && inZero && zo > .6 && (i === 0 || Z.step > 0)
+      const on = !over && inZero && arrived && zo > .6 && (i === 0 || Z.at > .95)
       g.el.classList.toggle('on', on)
       if (!on) return
       const v = i ? clinic.treated : clinic.wait
@@ -960,7 +1034,11 @@ function start () {
       tmp.copy(h.pos).project(camera)
       h.el.style.transform = `translate(${((tmp.x * .5 + .5) * W).toFixed(1)}px, ${((-tmp.y * .5 + .5) * H).toFixed(1)}px) translate(-50%, -100%)`
     }
-    if (xOn && hudLog && now > logAt) {
+    if (xOn && hudLog && reduced && !logI) {
+      hudLog.innerHTML = LOG.slice(0, 9).map(l => `<li>${l}</li>`).join('')
+      hudN.textContent = logI = 9
+    }
+    if (xOn && hudLog && !reduced && now > logAt) {
       logAt = now + 240 + Math.random() * 420
       const li = document.createElement('li')
       li.textContent = `${new Date().toTimeString().slice(0, 8)}  ${LOG[logI++ % LOG.length]}`
